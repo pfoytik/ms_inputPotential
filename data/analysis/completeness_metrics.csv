@@ -1,0 +1,3 @@
+label,n_total,n_critical,pct_critical,t90_threshold_hrs,t90_median_hrs,t90_mean_hrs,t90_max_hrs,sp_mean_all,sp_mean_critical,sp_median_critical,coverage,entropy_raw,entropy_norm,sp_diversity,completeness_index
+Ladris Conv2,2000,500,25.0,4.91,4.12,4.457,9.737,0.00073,0.00085,0.000844,1.0,1.9064,0.821,0.2489,0.7389
+Fleet Conv2,2000,806,40.3,3.583,2.667,3.195,5.5,0.001053,0.001214,0.001215,1.0,2.2367,0.9633,0.2724,0.7744

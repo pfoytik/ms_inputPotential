@@ -1,0 +1,3 @@
+method,simulator,n_nonzero_features,spearman_r,p_value,top10_mean_potential,bot10_mean_potential,potential_ratio
+CART,Fleet,5,-0.5774,0.308068,64.2,50.2,1.279
+RF,Fleet,310,0.2476,1e-05,76.8,46.2,1.662

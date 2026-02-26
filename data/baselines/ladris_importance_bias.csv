@@ -1,0 +1,3 @@
+method,simulator,n_nonzero_features,spearman_r,p_value,top10_mean_potential,bot10_mean_potential,potential_ratio
+CART,Ladris,5,0.866,0.057669,115.8,62.0,1.868
+RF,Ladris,387,0.0707,0.164903,167.4,70.4,2.378

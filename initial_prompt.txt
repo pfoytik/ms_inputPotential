@@ -1,0 +1,7 @@
+Hey this directory is a working directory that I plan to use to generate a journal paper related to my work on scenario discovery of critical scenarios that are surprising in nature or ones that would  
+  not show up with traditional maximizing criticality. For this work I intend to utilize a measure of input potential to help the objective function hone in on scenarios that are critical and consist     
+  of low potential inputs. Input potential is essentially a measure based on assumptions of the modeler. Inputs of high potential are ones that the modeler would assume has large effects on creating      
+  critical scenarios. Low potential are inputs they would expect to not have a large effect on critical scenarios. I am attempting to find critical scenarios that consist of low potential inputs. In      
+  this folder I have a data folder that has a large number of simultion runs. I have 3 Jupyter notebooks that were used to generate some of the statsitcal data from the samples that make up the data      
+  folder. I also have a paper1_methodology_outline.md which outlines the paper I am working on. ema_clustering.ipynb shows how much of the files are derived which tests different methods of clustering    
+  or honing in on scenarios of interest based on obejctive functions. ema_surprise.ipynb is intended to test different methods of measuring surprise of scenarios. ema_analyze.ipynb analyzes the results.

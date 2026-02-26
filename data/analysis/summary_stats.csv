@@ -1,0 +1,3 @@
+Simulator,N Scenarios,N Critical,% Critical,T90 Threshold (h),T90 Median (h),T90 Mean (h),T90 Max (h),SP Mean (all),SP Mean (critical),Coverage,Entropy (norm),SP Diversity,Completeness Index,Bin 1 (Very Low) Count,Bin 2 (Low) Count,Bin 3 (Medium) Count,Bin 4 (High) Count,Bin 5 (Very High) Count
+Ladris Conv2,2000,500,25.0,4.91,4.12,4.457,9.737,0.00073,0.00085,1.0,0.821,0.2489,0.7389,15,44,81,130,230
+Fleet Conv2,2000,806,40.3,3.583,2.667,3.195,5.5,0.001053,0.001214,1.0,0.9633,0.2724,0.7744,87,139,152,169,259
