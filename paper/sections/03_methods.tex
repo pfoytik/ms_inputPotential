@@ -1,0 +1,316 @@
+% ============================================================
+\section{Methodology}
+\label{sec:methods}
+% ============================================================
+
+This section presents the general framework for surprise-driven scenario
+discovery in critical infrastructure simulations. The notation and definitions
+are stated domain-agnostically; Section~\ref{sec:results} instantiates
+each component for a road network evacuation model.
+
+% -----------------------------------------------------------
+\subsection{Problem Formulation}
+\label{sec:methods:problem}
+% -----------------------------------------------------------
+
+Let $\mathcal{I} = \{1, 2, \ldots, m\}$ denote the set of $m$ infrastructure
+elements (e.g., road segments, power lines, network links). A \emph{scenario}
+$\mathbf{x} \in \mathcal{X} \subseteq \mathbb{R}^m$ specifies the operating
+condition of each element---its speed limit, load, or capacity relative to
+a nominal baseline. A simulation model $M: \mathcal{X} \to \mathbb{R}$
+maps each scenario to a scalar outcome $y = M(\mathbf{x})$ measuring system
+performance (e.g., evacuation clearance time, network latency, or service
+disruption duration). A scenario is \emph{critical} if its outcome exceeds a
+threshold $\tau$:
+%
+\begin{equation}
+    c(\mathbf{x}) = \mathbf{1}\bigl[M(\mathbf{x}) \geq \tau\bigr].
+    \label{eq:critical}
+\end{equation}
+
+The threshold $\tau$ is set as a quantile of the outcome distribution across a
+Latin Hypercube sample of the scenario space, ensuring that the critical class
+represents a well-defined tail of system performance rather than an arbitrary
+absolute cutoff.
+
+\emph{Scenario discovery} seeks an interpretable region
+$\mathcal{B} \subseteq \mathcal{X}$ with elevated critical scenario density.
+Standard approaches (PRIM, CART, Random Forest) optimize only for criticality,
+which—as demonstrated in Section~\ref{sec:results}—systematically drives
+discovery toward scenarios where high-capacity infrastructure is degraded.
+These are the \emph{expected} failures that domain experts already anticipate.
+The framework developed here targets instead the \emph{surprising} failures:
+scenarios where critical outcomes arise from degradations to low-capacity,
+non-obvious elements that would typically be overlooked in planning.
+
+% -----------------------------------------------------------
+\subsection{Scenario Potential}
+\label{sec:methods:sp}
+% -----------------------------------------------------------
+
+To distinguish expected from surprising scenarios, we introduce
+\emph{scenario potential}---a capacity-weighted measure of how much of the
+system's total infrastructure capacity is affected by a given scenario.
+
+\subsubsection{Element Potential}
+
+Each infrastructure element $i \in \mathcal{I}$ is assigned a
+\emph{potential} $P(i) \geq 0$ reflecting its operational capacity under
+normal conditions. The potential function is domain-specific but follows a
+common form: it combines the attributes that govern how much throughput or
+service the element can provide. For road networks, this is the product of
+the number of lanes and the free-flow speed:
+%
+\begin{equation}
+    P(i) = \text{lanes}_i \times \text{speed}_i,
+    \label{eq:potential}
+\end{equation}
+%
+where $\text{speed}_i$ is expressed in consistent units (m/s or mph).
+This formulation is grounded in traffic flow theory, where road capacity
+is proportional to $\text{lanes} \times \text{speed}$~\cite{hobeika1998}.
+In other domains, $P(i)$ could represent link bandwidth in a cyber network,
+rated load capacity in a power grid, or throughput capacity in a logistics node.
+
+\subsubsection{Scenario Potential}
+
+Let $\mathcal{B}(\mathbf{x}) \subseteq \mathcal{I}$ denote the set of elements
+that are degraded (blocked or reduced) under scenario $\mathbf{x}$. The
+\emph{scenario potential} is:
+%
+\begin{equation}
+    \SP(\mathbf{x}) = \frac{\displaystyle\sum_{i \in \mathcal{B}(\mathbf{x})} P(i)}
+                          {\displaystyle\sum_{i \in \mathcal{I}} P(i)},
+    \label{eq:sp}
+\end{equation}
+%
+so that $\SP(\mathbf{x}) \in [0, 1]$. A scenario with $\SP \approx 1$
+degrades nearly all of the system's high-capacity infrastructure---an
+expected, easily anticipated failure. A scenario with $\SP \approx 0$
+achieves a critical outcome through degradations to low-capacity elements
+only---a \emph{surprising} failure that standard discovery methods tend to miss.
+
+% -----------------------------------------------------------
+\subsection{Surprise Score}
+\label{sec:methods:surprise}
+% -----------------------------------------------------------
+
+Scenario potential alone does not rank scenarios by \emph{simultaneous}
+severity and surprise. We define a composite \emph{surprise score} $Z$ that
+is high when the outcome is both severe and unexpected:
+%
+\begin{equation}
+    Z(\mathbf{x}) = \lambda_1 \cdot \normEvac(\mathbf{x})
+                  - \lambda_2 \cdot \normSP(\mathbf{x})
+                  + \lambda_2,
+    \label{eq:z}
+\end{equation}
+%
+where $\normEvac$ and $\normSP$ are min-max normalized versions of the
+outcome $y$ and scenario potential $\SP$, respectively:
+%
+\begin{align}
+    \normEvac(\mathbf{x}) &= \frac{y(\mathbf{x}) - y_{\min}}{y_{\max} - y_{\min}},
+    \label{eq:norm_evac} \\
+    \normSP(\mathbf{x})   &= \frac{\SP(\mathbf{x}) - \SP_{\min}}{\SP_{\max} - \SP_{\min}}.
+    \label{eq:norm_sp}
+\end{align}
+
+The offset $+\lambda_2$ ensures $Z \geq 0$ for all scenarios in the unit
+square. With $\lambda_1 = 0.5$ and $\lambda_2 = 1.0$, the potential
+dimension is weighted twice as heavily as the outcome dimension, deliberately
+biasing the score toward low-$\SP$ discovery.
+
+\subsubsection{Normalization Rationale}
+
+Min-max normalization of both dimensions is essential. In the road network
+case study, raw $T_{90}$ spans approximately seven hours while raw $\SP$
+spans approximately $3 \times 10^{-3}$---a scale ratio of roughly 2,000:1.
+Without normalization, scenario potential contributes less than 0.1\% of
+$Z$'s variance, rendering the surprise dimension effectively invisible. After
+normalization, both dimensions contribute comparably to score variation.
+
+\subsubsection{Score Interpretation}
+
+$Z$ achieves its maximum when $\normEvac = 1$ (worst possible outcome) and
+$\normSP = 0$ (all degraded elements have low capacity). It is minimized when
+the outcome is mild or when the scenario is an obvious, high-capacity failure.
+Table~\ref{tab:z_interpretation} summarizes the four quadrants.
+
+\begin{table}[!t]
+\renewcommand{\arraystretch}{1.2}
+\caption{Surprise Score Quadrant Interpretation}
+\label{tab:z_interpretation}
+\centering
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Outcome & Potential & $Z$ (approx.) & Scenario type \\
+\midrule
+High $\normEvac$ & Low $\normSP$  & $\approx 1.5$ & Surprising critical \\
+High $\normEvac$ & High $\normSP$ & $\approx 0.5$ & Expected critical \\
+Low $\normEvac$  & Low $\normSP$  & $\approx 1.0$ & Low-severity, minor routes \\
+Low $\normEvac$  & High $\normSP$ & $\approx 0.0$ & Non-critical, major routes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% -----------------------------------------------------------
+\subsection{Z-PRIM: Surprise-Driven Scenario Discovery}
+\label{sec:methods:zprim}
+% -----------------------------------------------------------
+
+\subsubsection{Standard PRIM}
+
+The Patient Rule Induction Method (PRIM)~\cite{friedman1999} finds a
+hyper-rectangle (``box'') $\mathcal{B} \subseteq \mathcal{X}$ that
+concentrates scenarios with high outcome values. Starting from the full
+dataset, it iteratively \emph{peels} a small fraction $\alpha$ from one
+boundary of one dimension, retaining the peel that best improves the
+box objective. The process repeats until the box falls below a minimum
+support threshold. The resulting box provides explicit, interpretable
+bounds on the input dimensions associated with critical outcomes.
+
+\subsubsection{Z-PRIM Modification}
+
+Z-PRIM replaces PRIM's criticality-density objective with mean surprise score:
+%
+\begin{equation}
+    \mathcal{B}^* = \argmax_{\mathcal{B}} \;\overline{Z}(\mathcal{B})
+    = \argmax_{\mathcal{B}} \frac{1}{|\mathcal{B}|} \sum_{\mathbf{x} \in \mathcal{B}} Z(\mathbf{x}).
+    \label{eq:zprim_obj}
+\end{equation}
+%
+This is the sole algorithmic change from standard PRIM. Maximizing
+$\overline{Z}$ causes each peel to remove scenarios that are either
+low-severity \emph{or} high-potential, continuously steering the box
+toward the low-$\SP$, high-outcome corner of the scenario space.
+
+\subsubsection{Feature Selection}
+
+The full road network contains 1,876 segments, most with zero or near-zero
+frequency in the scenario sample. To reduce dimensionality before peeling,
+we apply a $\chi^2$ independence test between each segment's speed value and
+a binary \emph{high-surprise} label $z_\text{high} = \mathbf{1}[Z \geq \text{median}(Z)]$.
+The top-$K$ segments by $\chi^2$ statistic are retained; $K$ is capped at the
+number of segments with nonzero variance in the sample. This ensures that
+PRIM operates on the segments most predictive of surprising outcomes rather
+than those correlated purely with high T90.
+
+\subsubsection{Algorithm}
+
+Fig.~\ref{alg:zprim} summarizes the complete Z-PRIM procedure.
+Default parameters are $\alpha = 0.05$, minimum box size = 50 scenarios, and
+$K = 200$ features (or fewer if the dataset is smaller).
+
+\begin{figure}[!t]
+\hrule\vspace{3pt}
+\textbf{Algorithm 1:} Z-PRIM
+\vspace{3pt}\hrule\vspace{5pt}
+\textbf{Input:} Scenarios $\{(\mathbf{x}_i, Z_i)\}_{i=1}^{N}$;
+peeling fraction $\alpha$; min.\ support $n_{\min}$; feature budget $K$\\[4pt]
+\textbf{1.} Compute $z_{\text{high},i} = \mathbf{1}[Z_i \geq \text{median}(Z)]$\\
+\textbf{2.} Rank segments by $\chi^2(x_j,\, z_\text{high})$; retain top-$K$ as features\\
+\textbf{3.} $\mathcal{B} \leftarrow \{1,\ldots,N\}$;\quad
+            $\overline{Z}^* \leftarrow \overline{Z}(\mathcal{B})$\\
+\textbf{4.} \textbf{Repeat:}\\
+\hspace*{1em}\textbf{4a.} For each feature $j$ and boundary $\{$lower, upper$\}$:\\
+\hspace*{2em} compute $\overline{Z}(\mathcal{B}')$ after removing $\alpha$-fraction
+              from that boundary\\
+\hspace*{1em}\textbf{4b.} $\mathcal{B}_\text{best}
+             \leftarrow \argmax_{\mathcal{B}'}\,\overline{Z}(\mathcal{B}')$\\
+\hspace*{1em}\textbf{4c.} If $\overline{Z}(\mathcal{B}_\text{best}) \leq \overline{Z}^*$
+             or $|\mathcal{B}_\text{best}| < n_{\min}$: \textbf{stop}\\
+\hspace*{1em}\textbf{4d.} $\mathcal{B} \leftarrow \mathcal{B}_\text{best}$;\quad
+             $\overline{Z}^* \leftarrow \overline{Z}(\mathcal{B})$\\[4pt]
+\textbf{Output:} Scenarios $\mathcal{B}$, bias ratio, per-bin recall
+\vspace{3pt}\hrule
+\caption{Z-PRIM algorithm.}
+\label{alg:zprim}
+\end{figure}
+
+% -----------------------------------------------------------
+\subsection{Evaluation Metrics}
+\label{sec:methods:metrics}
+% -----------------------------------------------------------
+
+\subsubsection{Bias Ratio}
+
+To quantify whether a discovery method systematically favors high- or
+low-potential scenarios, we partition the discovered critical scenarios into
+five equal-frequency bins by $\SP$ value (quintiles computed within each
+dataset). The \emph{bias ratio} is:
+%
+\begin{equation}
+    \text{Bias Ratio} =
+    \frac{\text{Recall}(\text{Bins 4--5})}{\text{Recall}(\text{Bins 1--2})},
+    \label{eq:bias}
+\end{equation}
+%
+where $\text{Recall}(\text{Bins } k) = |\text{discovered} \cap \text{critical} \cap \text{Bins } k|\;/\;|\text{critical} \cap \text{Bins } k|$.
+A ratio greater than 1 indicates the method recovers proportionally more
+high-potential (expected) critical scenarios; a ratio less than 1 indicates
+it concentrates on low-potential (surprising) ones; a ratio of exactly 1
+is unbiased across the potential spectrum.
+
+\subsubsection{Completeness Index}
+
+Beyond bias, we measure how broadly the discovered set covers the potential
+spectrum using a \emph{completeness index} that combines bin coverage with
+distributional entropy:
+%
+\begin{equation}
+    \text{CI} = \frac{1}{2}\,\text{Coverage} + \frac{1}{2}\,H_{\text{norm}},
+    \label{eq:ci}
+\end{equation}
+%
+where $\text{Coverage} = |\{k : |\text{discovered} \cap \text{Bin}_k| > 0\}|/5$
+is the fraction of bins with at least one discovered scenario, and
+$H_{\text{norm}} = -\sum_k p_k \log_2(p_k)\,/\,\log_2(5)$ is the normalized
+Shannon entropy of the bin frequency distribution.
+CI $\in [0, 1]$; a value of 1 indicates that discovered scenarios are evenly
+distributed across all five potential bins.
+
+\subsubsection{Spatial Divergence}
+
+To evaluate geographic specificity of discovery, we measure the
+Jensen-Shannon divergence (JSD) between Z-PRIM's segment-frequency
+distribution and that of each baseline method:
+%
+\begin{equation}
+    \text{JSD}(P \| Q) = \frac{1}{2} D_\text{KL}(P \| M)
+                        + \frac{1}{2} D_\text{KL}(Q \| M),
+    \label{eq:jsd}
+\end{equation}
+%
+where $M = (P+Q)/2$ and $P$, $Q$ are the normalized segment-frequency
+distributions evaluated on a common 2-D spatial grid via Gaussian kernel
+density estimation. JSD $\in [0,1]$; values near 0 indicate methods discover
+scenarios concentrated in the same geographic region, while higher values
+indicate spatial divergence.
+
+% -----------------------------------------------------------
+\subsection{Baseline Methods}
+\label{sec:methods:baselines}
+% -----------------------------------------------------------
+
+Three standard scenario discovery methods serve as baselines, each
+applied to the binary critical label~\eqref{eq:critical} without any
+knowledge of scenario potential.
+
+\textbf{Standard PRIM} maximizes critical scenario density in the box
+(proportion of box members that are critical) rather than mean~$Z$. All
+other parameters ($\alpha$, $n_{\min}$, feature selection) are identical
+to Z-PRIM to ensure a controlled comparison in which the \emph{only}
+difference is the box objective.
+
+\textbf{CART}~\cite{breiman1984} builds a binary classification tree of
+maximum depth 5 using Gini impurity. The union of all leaf nodes predicting
+the critical class constitutes the discovered set.
+
+\textbf{Random Forest (RF)}~\cite{breiman2001} trains an ensemble of 100
+decision trees. A scenario is classified as discovered if the majority vote
+of the ensemble predicts the critical class.
+
+All three baselines are evaluated using the same bias ratio~\eqref{eq:bias}
+and completeness index~\eqref{eq:ci} as Z-PRIM, enabling direct
+cross-method comparison on a common scale.

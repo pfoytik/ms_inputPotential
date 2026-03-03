@@ -1,0 +1,28 @@
+Simulation-based stress testing of critical infrastructure systems relies
+on scenario discovery methods to identify the input conditions that produce
+unacceptable outcomes. Standard methods---the Patient Rule Induction Method
+(PRIM), classification trees, and Random Forest---optimize for critical
+scenario density and thereby exhibit systematic bias toward scenarios
+involving high-capacity component degradations: the failures that domain
+experts already anticipate. Scenarios where critical outcomes arise from
+combinations of low-capacity components---surprising failures that
+conventional analysis overlooks---are recovered only incidentally, if at all.
+This paper introduces \emph{scenario potential}, a capacity-weighted metric
+that quantifies how expected or surprising a scenario's inputs are relative
+to the total infrastructure capacity at risk, and \emph{Z-PRIM}, a
+surprise-driven variant of PRIM that replaces the density objective with a
+composite surprise score rewarding high outcome severity and low scenario
+potential. Evaluated across four independent 2,000-scenario Latin Hypercube
+datasets spanning two independently designed evacuation simulation tools
+(Evac-1 and Fleet) for a wildfire scenario in Grass Valley, California,
+Z-PRIM achieves bias ratios of 0.00--0.12$\times$ on three of four datasets,
+compared to 0.94--2.92$\times$ for standard methods---a consistent,
+directional reversal produced solely by changing the box objective.
+Cross-tool spatial analysis confirms that both simulators independently
+converge on the same low-capacity eastern corridor as the locus of surprising
+critical scenarios, with Jensen-Shannon divergence between Z-PRIM and
+standard PRIM reaching 0.44 on the dataset with the greatest bias contrast.
+The framework is domain-agnostic and directly applicable to power grid,
+logistics, and cyber-physical infrastructure stress-testing programs where
+discovering emergent, non-obvious failure modes is essential to comprehensive
+resilience assessment.

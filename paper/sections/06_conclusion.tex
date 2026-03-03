@@ -1,0 +1,75 @@
+% ============================================================
+\section{Conclusion}
+\label{sec:conclusion}
+% ============================================================
+
+Standard scenario discovery methods find critical infrastructure failure
+scenarios efficiently, but they find them with a systematic bias: the
+scenarios they characterize most thoroughly are those caused by the
+degradation of high-capacity components---the failures that domain
+experts already anticipate. The scenarios caused by combinations of
+low-capacity components---the surprising failures that resist
+pre-specification---are discovered only incidentally, if at all.
+This paper addressed that gap by introducing \emph{scenario potential},
+a capacity-weighted metric that quantifies how expected or surprising
+a scenario's inputs are, and \emph{Z-PRIM}, a variant of the Patient
+Rule Induction Method that steers discovery explicitly toward the
+low-potential, high-severity corner of the scenario space.
+
+Evaluated across four independent 2,000-scenario Latin Hypercube
+datasets spanning two independently designed evacuation simulators,
+Z-PRIM achieved bias ratios of 0.00--0.12$\times$ on three of four
+datasets, compared to 0.94--2.92$\times$ for standard PRIM, CART, and
+Random Forest. The sharpest contrast arose on the targeted Fleet dataset,
+where standard PRIM's bias reached 2.92$\times$---recovering 62.9\%
+of high-potential critical scenarios while missing 94.2\% of
+low-potential ones---while Z-PRIM on the same data achieved a
+0.00$\times$ bias, discovering exclusively low-potential critical
+scenarios. Cross-tool spatial analysis confirmed that both Evac-1 and
+Fleet Z-PRIM independently converged on the same eastern corridor
+roads as the locus of surprising failures, with Jensen-Shannon
+divergence between Z-PRIM and standard PRIM reaching 0.44 on the
+dataset where the bias contrast was greatest. These results are
+reproducible, statistically consistent across sampling designs, and
+qualitatively consistent across simulation architectures.
+
+The broader implication extends well beyond evacuation planning.
+Scenario potential is domain-agnostic: any CI system with a
+validated simulation model, a scalar criticality outcome, and a
+capacity-based characterization of its components can support the
+framework. Power grid operators seeking $N-k$ failure modes that
+fall below traditional security thresholds, logistics planners
+identifying compound disruption scenarios that no single-node risk
+model captures, and cybersecurity teams mapping multi-vulnerability
+attack paths that individual CVSS scores underweight are all facing
+the same structural problem that Z-PRIM is designed to solve. In
+each domain, the most dangerous scenarios are often the ones a
+simulation-based stress-testing program would be least likely to
+surface without a mechanism that explicitly targets the low-potential
+corner of the scenario space.
+
+For practitioners, the recommended workflow is complementary rather
+than substitutive: run standard discovery methods first to characterize
+the dominant (expected) critical region, then run Z-PRIM to surface
+the surprising subset that standard methods leave behind.
+The two discovered sets answer different questions and inform
+different mitigation strategies; neither is complete without the other.
+Z-PRIM's interpretable axis-aligned box output preserves the
+actionability of PRIM-style scenario specifications---explicit
+component degradation thresholds that operators can monitor and
+planners can use to design contingencies---while steering discovery
+into the part of the scenario space that would otherwise remain a
+blind spot.
+
+Future work will pursue three extensions. First, a sensitivity
+analysis of the potential function definition $P(i)$ will quantify
+how much the discovered scenarios change under alternative
+capacity formulations, establishing the robustness of the framework
+to domain-specific design choices. Second, application to power
+grid and logistics CI domains will validate generalizability claims
+empirically rather than by analogy. Third, surrogate-assisted
+sampling strategies will be explored to reduce the computational
+cost of the LHS scenario generation step, making the framework
+accessible for higher-fidelity models and larger infrastructure
+networks where each simulation run is substantially more expensive
+than in the current case study.

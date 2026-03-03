@@ -1,0 +1,159 @@
+% ============================================================
+\section{Introduction}
+\label{sec:intro}
+% ============================================================
+
+Critical infrastructure systems---transportation networks, power grids,
+water distribution systems, supply chains---are designed to withstand
+the failure modes that engineers anticipate. Yet a disproportionate
+share of catastrophic CI failures are caused not by the obvious, high-capacity
+component failures that dominate stress-testing programs, but by unexpected
+combinations of individually minor degradations. The 2003 Northeast
+blackout originated from overgrown vegetation contacting a single
+transmission line, triggering a cascade that conventional $N-1$ security
+analysis did not predict~\cite{blackout2004}. Pandemic-era supply chain
+disruptions materialized through simultaneous failures at individually
+non-critical distribution nodes, each falling well below the capacity
+threshold that any single-component risk model would flag~\cite{oberkampf2002}.
+In wildfire evacuations, post-event analyses have identified critical
+bottlenecks on minor connector roads---not the primary arterials that
+planners monitor---as the proximate cause of evacuation delays~\cite{murray-tuite2013}.
+
+The common thread across these failures is \emph{surprise}: the system
+failed in a way that the responsible operators would not have anticipated
+from standard risk analysis. The components involved were not individually
+significant; their criticality was emergent. Identifying these scenarios
+in advance, before a real event, is one of the most valuable functions
+that simulation-based stress testing can serve---and one for which
+current methodology is poorly equipped.
+
+\subsection{Simulation-Based Stress Testing and Its Limitations}
+
+Simulation-based stress testing is the dominant paradigm for evaluating
+CI resilience~\cite{oberkampf2002,roy2011}. A validated model of the CI
+system is exercised across a large sample of degraded operating scenarios,
+outcomes are evaluated against a criticality criterion, and
+\emph{scenario discovery} methods are applied to characterize the
+input-space region associated with critical outcomes. The Patient Rule
+Induction Method (PRIM)~\cite{friedman1999}, classification trees
+(CART)~\cite{breiman1984}, and ensemble methods such as Random
+Forest~\cite{breiman2001} are widely used for this last step, having been
+applied to problems ranging from flood risk~\cite{mauro2022} to
+autonomous vehicle safety testing~\cite{mullins2017} to policy analysis
+under deep uncertainty~\cite{kwakkel2013ema}.
+
+These methods are effective at finding the scenarios they are designed
+to find: the input configurations most commonly associated with critical
+outcomes. In a road network, those are the scenarios where major
+highways are degraded. In a power grid, those are the scenarios where
+high-capacity transmission lines fail. In a logistics network, those
+are the scenarios where primary distribution hubs are disrupted. Each
+of these is a genuine risk, and characterizing it has real value.
+
+The limitation is that by optimizing for critical scenario
+\emph{density}, standard methods implicitly weight their search toward
+the infrastructure elements that appear most often in critical scenarios.
+Because high-capacity elements degrade the system more when they fail,
+they naturally dominate the critical class. A density-maximizing method
+discovers the expected failures efficiently and comprehensively---but it
+discovers the surprising failures, if at all, only as an incidental
+by-product of broad coverage. In practice, systematic gaps remain in
+the low-capacity corner of the scenario space, precisely where the
+surprising, emergent failures occur.
+
+\subsection{Scenario Potential and Surprise-Driven Discovery}
+
+This paper addresses the gap by introducing \emph{scenario potential}
+(SP)---a capacity-weighted measure of how much of a CI system's
+infrastructure capacity is affected by a given scenario. A scenario
+with high SP degrades primarily high-capacity components: it is the
+scenario an analyst expects to be critical. A scenario with low SP
+achieves a critical outcome through degradations to low-capacity
+components only: it is the scenario that would \emph{surprise} that
+analyst. Formalizing this distinction enables a targeted search for
+the surprising subset of the critical scenario space.
+
+Building on this metric, we develop \textbf{Z-PRIM}: a variant of the
+Patient Rule Induction Method that replaces the standard criticality-density
+box objective with a \emph{surprise score} $Z$ that rewards simultaneously
+high outcome severity and low scenario potential. Where standard PRIM
+is drawn toward the dense high-SP critical cluster, Z-PRIM peels
+actively away from it, terminating in a region that concentrates
+low-SP, high-severity scenarios. The output is an interpretable
+axis-aligned box in input space---the same format as standard
+PRIM---specifying exactly which component degradation conditions define
+the surprising failure mode.
+
+A companion conference paper introduced the Z-PRIM concept and
+demonstrated proof-of-concept results on a wildfire evacuation case
+study~\cite{foytik_conf}. That paper established the Z formula,
+validated the bias reversal on a single dataset, and identified the
+spatial congruence of low-SP discoveries across two simulation tools.
+The present journal paper provides the first rigorous, multi-dataset
+comparison of Z-PRIM against standard PRIM, CART, and Random Forest,
+quantifies bias across four independent 2,000-scenario Latin Hypercube
+samples in two independently designed simulators, and introduces the
+bias ratio and spatial divergence metrics that operationalize the
+comparison.
+
+\subsection{Contributions}
+
+The primary contributions of this paper are:
+
+\begin{enumerate}
+
+\item \textbf{Scenario potential metric.}
+A formal, domain-agnostic definition of infrastructure element potential
+and its aggregation into a per-scenario measure~\eqref{eq:sp} that
+quantifies how much of total system capacity a scenario's degradations
+affect. The metric is instantiated for road networks via traffic flow
+theory but is directly transferable to power grid, logistics, and
+cyber-physical system contexts.
+
+\item \textbf{Z-PRIM algorithm.}
+A surprise-driven variant of PRIM that maximizes mean surprise score
+$\overline{Z}$ within the discovered box rather than critical scenario
+density. The sole change from standard PRIM is the box objective;
+all other parameters are identical, enabling a controlled comparison
+in which observed differences are attributable exclusively to the
+objective function.
+
+\item \textbf{Bias ratio metric.}
+A quantitative measure of discovery method bias across the scenario
+potential spectrum: the ratio of high-SP recall to low-SP recall.
+This metric provides a single-number summary of whether a method
+systematically favors expected or surprising critical scenarios,
+enabling direct cross-method comparison on a common scale.
+
+\item \textbf{Multi-dataset empirical comparison.}
+A controlled comparison of Z-PRIM against standard PRIM, CART, and
+Random Forest across four independent 2,000-scenario datasets spanning
+two simulation tools (Evac-1 and Fleet) and two sampling strategies
+(broad and targeted Latin Hypercube). Results show that standard methods
+exhibit bias ratios of 0.94--2.92$\times$ depending on dataset, while
+Z-PRIM achieves bias ratios of 0.00--0.12$\times$ on three of four
+datasets---a consistent, directional reversal with both simulators.
+
+\item \textbf{Cross-tool spatial validation.}
+Segment-frequency analysis and Jensen-Shannon divergence measurements
+showing that Z-PRIM from both Evac-1 and Fleet independently targets
+the same geographic cluster of low-SP roads, while standard methods
+target different regions. The spatial divergence between Z-PRIM and
+standard PRIM co-varies with the bias ratio, confirming that the
+methods are finding qualitatively distinct subsets of the critical
+scenario space.
+
+\end{enumerate}
+
+\subsection{Paper Organization}
+
+Section~\ref{sec:background} reviews related work on scenario discovery,
+exploratory modeling, and CI resilience analysis. Section~\ref{sec:methods}
+presents the methodology: scenario potential, the surprise score, the
+Z-PRIM algorithm, and the evaluation metrics. Section~\ref{sec:results}
+instantiates the framework on a wildfire evacuation case study and
+reports empirical results across all four datasets and all methods.
+Section~\ref{sec:discussion} interprets the results, generalizes the
+framework to other CI domains, and discusses limitations.
+Section~\ref{sec:conclusion} summarizes contributions and directions
+for future work.

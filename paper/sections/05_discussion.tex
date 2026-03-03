@@ -1,0 +1,222 @@
+% ============================================================
+\section{Discussion}
+\label{sec:discussion}
+% ============================================================
+
+% -----------------------------------------------------------
+\subsection{The Structural Basis of Baseline Bias}
+\label{sec:discussion:bias_origin}
+% -----------------------------------------------------------
+
+The bias observed in standard PRIM, CART, and RF is not a flaw in
+those algorithms---it is a direct consequence of the structure of
+the critical scenario space. As shown in Table~\ref{tab:sp_dist},
+the number of critical scenarios increases monotonically across SP
+quintiles in every dataset. Any method that maximizes critical scenario
+density or classification accuracy will therefore be drawn toward the
+high-SP bins, where critical outcomes are most concentrated.
+This is rational behavior given the objective: if high-potential road
+degradations are the most common cause of poor evacuation outcomes, then
+a density-maximizing method is correctly characterizing the dominant
+failure mode.
+
+The problem arises not from what these methods find but from what they
+systematically \emph{miss}. Low-SP critical scenarios exist in every
+dataset (Table~\ref{tab:sp_dist}, Bin~1: 87--252 scenarios depending
+on dataset), but they represent the minority of the critical class.
+Standard methods discover them only incidentally---as a by-product of
+broad coverage---rather than as a targeted objective. On the C2-F
+dataset, where targeted sampling concentrates critical scenarios even
+more heavily in high-SP bins, standard PRIM's density objective drives
+Bin~1 recall down to 5.8\% while achieving 62.9\% recall in Bins~4--5.
+The structural imbalance is amplified rather than corrected.
+
+The Z-PRIM objective function breaks this feedback loop by replacing
+critical density with mean surprise score~$\overline{Z}$.
+Because $Z$ penalizes high scenario potential~\eqref{eq:z}, each
+peeling step actively removes the high-SP scenarios that a
+density-maximizing method would retain. The result is not that Z-PRIM
+finds more low-SP critical scenarios in absolute terms---its recall of
+6--13\% is far below baseline recall of 51--100\%---but that it finds
+them \emph{preferentially} and \emph{interpretably}, with explicit
+input-space boundaries that characterize where in the scenario space
+the surprising failures are concentrated.
+
+% -----------------------------------------------------------
+\subsection{Z-PRIM as a Complementary Discovery Tool}
+\label{sec:discussion:complementary}
+% -----------------------------------------------------------
+
+The recall--bias trade-off in Table~\ref{tab:comparison} should not be
+read as evidence that Z-PRIM is a superior replacement for standard
+methods. It is, by design, a \emph{complementary} tool. Standard PRIM,
+CART, and RF answer the question: \emph{which scenarios are most likely
+to be critical?} Z-PRIM answers a different question: \emph{which
+critical scenarios arise from causes that standard methods will overlook?}
+
+The practical implication is that both discovery passes should be
+conducted. A complete scenario analysis workflow would first apply
+standard methods to efficiently characterize the dominant (high-SP)
+critical region, then apply Z-PRIM to surface the surprising (low-SP)
+subset. The two discovered sets are not merely differently sized samples
+from the same population: on C2-F, the JSD between Z-PRIM and standard
+PRIM is 0.44, indicating that the two methods are targeting largely
+non-overlapping spatial subsets of the scenario space. Running only one
+method leaves a qualitatively distinct failure mode uncharacterized.
+
+This complementarity is operationally significant. In CI planning,
+the high-SP scenarios identified by standard methods inform the expected
+risk picture: which major components are most critical, where redundancy
+is needed, and what mitigation investments protect the most capacity.
+The low-SP scenarios identified by Z-PRIM inform a different planning
+dimension: where complex multi-element interactions can produce critical
+outcomes despite no single element being obviously important. These two
+risk pictures require different mitigation responses and, without
+Z-PRIM, the second picture is systematically unavailable regardless of
+how large a simulation study is conducted.
+
+% -----------------------------------------------------------
+\subsection{The Operational Value of Surprising Critical Scenarios}
+\label{sec:discussion:value}
+% -----------------------------------------------------------
+
+Low-potential critical scenarios represent a class of failures that
+infrastructure operators are least likely to anticipate and plan for.
+By definition, they arise from the degradation of minor, low-capacity
+elements---the components that analysts are unlikely to prioritize for
+individual testing. In the evacuation context, this corresponds to
+combinations of degradations on minor connector roads that, individually,
+would not be expected to meaningfully affect system-wide clearance time.
+Yet the cross-tool spatial analysis shows that both independently
+designed simulators converge on the same eastern corridor (Lower Colfax
+Road, McCourtney Road, Rattlesnake Road) as the geographic locus of
+surprising critical scenarios. This convergence is not a coincidence
+of simulation mechanics: it reflects a genuine structural property
+of the network where eastern residential areas depend on a set of
+moderate-capacity connectors that collectively create a hidden
+throughput constraint.
+
+The planning implications of this finding extend beyond the specific
+road network studied. In any CI system, there are likely to be
+components whose individual capacity is modest but whose collective
+degradation creates a critical constraint. Power grids can fail through
+cascading overloads on transmission segments that are below the threshold
+an operator would typically monitor for individual failure. Logistics
+networks can seize at moderately trafficked distribution nodes whose
+combined disruption eliminates regional delivery capacity. Cyber networks
+can be compromised through coordinated exploitation of individually
+minor vulnerabilities that together constitute a meaningful attack
+surface. In each domain, the surprising critical scenarios are the ones
+that stress-testing programs based on individual or high-importance
+component failures will miss.
+
+The interpretability of Z-PRIM's output is essential to this operational
+value. A discovered box with explicit segment speed bounds---``Lower
+Colfax Rd.\ between 40 and 55~mph, McCourtney Rd.\ below 35~mph''---is
+directly actionable for an emergency planner: it specifies the precise
+input conditions under which the surprising failure occurs and therefore
+the monitoring thresholds or pre-positioned resources that could prevent
+it. Random Forest feature importances, by contrast, indicate which
+segments matter on average across the full scenario distribution, not
+the specific input combinations that produce the low-SP critical cluster.
+This distinction between global importance and local scenario
+specification is why PRIM-based methods remain valuable for scenario
+discovery even as ensemble methods achieve higher classification accuracy.
+
+% -----------------------------------------------------------
+\subsection{Generalizability to Other Critical Infrastructure Domains}
+\label{sec:discussion:generalize}
+% -----------------------------------------------------------
+
+The framework requires three domain-specific inputs: (1) a simulation
+model $M$ mapping scenario inputs to a scalar performance outcome;
+(2) a criticality threshold $\tau$ defining unacceptable performance;
+and (3) an element potential function $P(i)$ encoding the capacity or
+importance of each infrastructure component. All three can be specified
+for any networked CI system.
+
+For \textbf{power grids}, $M$ would be a contingency analysis or
+optimal power flow solver, $\tau$ a load shedding threshold or blackout
+extent, and $P(i)$ the rated capacity or betweenness centrality of each
+transmission line or bus. The framework would then discover combinations
+of line outages that produce cascading failures despite no individual
+line exceeding a traditional $N-1$ or $N-2$ security criterion---the
+exact failure type that post-event analyses of major blackouts
+consistently identify as the proximate mechanism~\cite{xu2024}.
+
+For \textbf{supply chain and logistics} systems, $M$ would simulate
+network flow under disrupted arc capacities, $\tau$ a service-level
+threshold, and $P(i)$ the throughput or demand-weighted importance of
+each distribution link. Low-SP critical scenarios would correspond to
+the simultaneous disruption of several individually non-critical
+distribution nodes---a pattern observed in pandemic-era supply
+disruptions that single-source resilience metrics failed to predict.
+
+For \textbf{cyber-physical systems}, $M$ might be a network simulation
+or vulnerability propagation model, $\tau$ a compromise extent threshold,
+and $P(i)$ a vulnerability severity score or exposure metric for each
+system component. Z-PRIM would surface combinations of individually
+low-severity vulnerabilities whose joint exploitation produces a critical
+outcome, enabling security teams to prioritize patching strategies
+that address emergent multi-component attack paths rather than only
+the highest-CVSS individual vulnerabilities.
+
+In each domain, the potential function encodes the domain expert's
+prior belief about which elements are ``obviously important.''
+Z-PRIM uses this belief not to focus discovery on the obvious
+elements but to steer it \emph{away} from them---toward the scenarios
+whose criticality would genuinely surprise the expert. The
+framework is thus a systematic mechanism for challenging prior beliefs
+about CI risk, which is arguably the most important function a
+simulation-based stress-testing program can serve.
+
+% -----------------------------------------------------------
+\subsection{Limitations}
+\label{sec:discussion:limitations}
+% -----------------------------------------------------------
+
+Several limitations bound the scope of the current results.
+
+\textbf{Single hazard type.}
+All four datasets represent wildfire-induced speed degradations.
+Other hazard types (hurricane, earthquake, flooding) produce
+different spatial patterns of infrastructure degradation and different
+demand distributions. Whether Z-PRIM produces equally consistent
+bias reversal under these hazard types is an open empirical question.
+The framework's design is hazard-agnostic, but the stability of results
+across a broader range of hazard signatures requires further validation.
+
+\textbf{Definition of element potential.}
+We adopted $P(i) = \text{lanes}_i \times \text{speed}_i$ on the basis
+of traffic flow theory and consistency with the companion conference
+paper. Alternative formulations---volume-weighted, betweenness-weighted,
+or destination-accessibility-weighted---would produce different SP
+rankings and potentially different discovered scenario sets. A
+sensitivity analysis of Z-PRIM outputs across potential function
+definitions is a natural extension of this work.
+
+\textbf{Low recall of Z-PRIM.}
+The 6--13\% recall range means that Z-PRIM characterizes a small
+fraction of the total low-SP critical scenario space. Low-potential
+critical scenarios arise from diffuse, multi-element interactions
+that are inherently difficult to enclose in a single axis-aligned
+box. The diffuseness is itself a property of the failure mode---these
+scenarios do not cluster tightly in input space---but it means that the
+Z-PRIM box should be interpreted as a \emph{representative example}
+of the low-SP critical region rather than a complete characterization
+of it.
+
+\textbf{Static scenario representation.}
+Scenarios are defined by initial segment speeds held constant throughout
+the simulation. Real evacuations involve temporally evolving degradations
+(roads becoming blocked as fire spreads, contraflow implementation,
+demand response to updated alerts). The interaction between dynamic
+degradation patterns and the Z-PRIM discovery framework is an
+unexplored dimension of the problem.
+
+\textbf{Computational cost.}
+The 8,000 simulation runs used in this study required approximately
+20--33 hours of parallelized compute time per dataset depending on the
+simulator. While this is manageable with modern computational resources,
+applying the framework to higher-fidelity models or larger networks
+may require surrogate-assisted sampling strategies to remain tractable.

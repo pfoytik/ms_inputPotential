@@ -1,0 +1,74 @@
+% ============================================================
+% IEEE Transactions on Systems, Man, and Cybernetics: Systems
+% ============================================================
+\documentclass[journal]{IEEEtran}
+
+% --- Core packages ---
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}        % \toprule, \midrule, \bottomrule
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{cite}            % IEEE-style compressed citations [1]--[3]
+\usepackage{url}
+\usepackage{xcolor}
+% algorithm/algorithmic replaced by ruled figure (no extra package needed)
+\usepackage[hidelinks]{hyperref}
+
+% --- Column-balanced last page ---
+\usepackage{balance}
+
+% --- Math operators ---
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+% --- Commonly used math shortcuts ---
+\newcommand{\SP}{\mathrm{SP}}          % Scenario Potential
+\newcommand{\Znorm}{\tilde{Z}}         % normalized Z score
+\newcommand{\normEvac}{\widetilde{T}_{90}}
+\newcommand{\normSP}{\widetilde{\SP}}
+
+% ============================================================
+\begin{document}
+
+\title{Discovering Surprising Critical Scenarios in Critical Infrastructure
+       Simulations Using Scenario Potential}
+
+% TODO: finalize author list and affiliations
+\author{Author~One,~\IEEEmembership{Member,~IEEE,}
+        Author~Two,~\IEEEmembership{Senior~Member,~IEEE}%
+\thanks{Manuscript received XX XX, 2026.}%
+\thanks{The authors are with the Department of XXX,
+        University of XXX, City, State, Country
+        (e-mail: author@university.edu).}}
+
+\markboth{IEEE Transactions on Systems, Man, and Cybernetics: Systems}%
+{Author \MakeLowercase{\textit{et al.}}: Discovering Surprising Critical Scenarios}
+
+\maketitle
+
+% ============================================================
+\begin{abstract}
+\input{sections/00_abstract}
+\end{abstract}
+
+\begin{IEEEkeywords}
+critical infrastructure, scenario discovery, simulation-based analysis,
+patient rule induction method, scenario potential, resilience, wildfire
+evacuation
+\end{IEEEkeywords}
+
+% ============================================================
+\input{sections/01_introduction}
+\input{sections/02_background}
+\input{sections/03_methods}
+\input{sections/04_results}
+\input{sections/05_discussion}
+\input{sections/06_conclusion}
+
+% ============================================================
+\balance   % equalize columns on last page
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

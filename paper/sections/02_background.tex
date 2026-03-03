@@ -1,0 +1,234 @@
+% ============================================================
+\section{Background and Related Work}
+\label{sec:background}
+% ============================================================
+
+% -----------------------------------------------------------
+\subsection{Simulation-Based Analysis for Critical Infrastructure}
+\label{sec:background:sim}
+% -----------------------------------------------------------
+
+Simulation models of CI systems---evacuation traffic simulators,
+power grid contingency analysis tools, logistics network solvers,
+and cyber-physical emulators---have become central to resilience
+assessment~\cite{riedmaier2021}. Their value lies in the ability
+to evaluate system behavior under degraded conditions that cannot be
+tested directly: road networks under wildfire blockages, power grids
+under $N-k$ contingencies, supply networks under multi-node disruption.
+A simulation-based stress-testing program exercises the model across
+many such degraded scenarios, identifies which produce unacceptable
+outcomes (``critical'' scenarios), and uses the results to inform
+mitigation, redundancy, and operational planning decisions.
+
+The challenge is \emph{dimensionality}. A road network with 1,876
+segments, a power grid with hundreds of transmission lines, or a
+logistics network with thousands of distribution arcs presents an
+input space in which exhaustive scenario enumeration is computationally
+infeasible. The number of possible combinations grows exponentially
+with the number of components, and simulation runs are expensive---five
+to thirty minutes each for the evacuation models used in this study.
+Intelligent sampling strategies are therefore essential. Latin Hypercube
+Sampling (LHS)~\cite{mckay1979} is widely used to cover high-dimensional
+input spaces efficiently while avoiding the clustering of pure random
+sampling, and it forms the basis of the scenario datasets in this paper.
+
+Even with efficient sampling, identifying \emph{which} sampled scenarios
+are critical and \emph{why} requires further analysis. This is the
+scenario discovery problem: given a set of simulated input-output
+pairs, find the region of input space associated with critical outcomes
+in a form that is interpretable and actionable for practitioners.
+
+% -----------------------------------------------------------
+\subsection{Scenario Discovery Methods}
+\label{sec:background:discovery}
+% -----------------------------------------------------------
+
+\subsubsection{Patient Rule Induction Method}
+
+PRIM was introduced by Friedman and Fisher~\cite{friedman1999} as a
+``bump hunting'' procedure for finding regions of high response in
+high-dimensional data. Starting from the full dataset, it iteratively
+peels a small fraction $\alpha$ from one boundary of one dimension,
+retaining at each step the peel that most improves an objective
+function---originally the mean response within the remaining box.
+The patience of the approach (small $\alpha$, many iterations) allows
+it to navigate complex, non-axis-aligned critical regions that greedy
+methods would miss by committing too early to a dominant split.
+
+Lempert et al.~\cite{lempert2006} adapted PRIM for policy analysis
+under deep uncertainty, using it to identify the scenarios under which
+a proposed policy fails---framing it as a tool for exploring
+\emph{scenario space} rather than fitting a regression surface.
+Kwakkel and Pruyt~\cite{kwakkel2013ema} extended this application to
+exploratory modeling, demonstrating PRIM's utility for identifying
+combinations of uncertain parameters that produce undesirable model
+outcomes. These adaptations established PRIM as the de facto standard
+for scenario discovery in complex systems analysis, a role it continues
+to occupy in transportation~\cite{zhang2020scenario},
+water resources~\cite{bonham2024}, and energy systems
+research~\cite{student2020}.
+
+The standard PRIM objective is the proportion of box members that are
+critical---equivalently, box density. This objective is efficient for
+finding the dominant critical region but provides no mechanism for
+distinguishing scenarios by the nature of their inputs. A box containing
+scenarios caused by major highway failures and one caused by minor
+connector road failures would be evaluated identically if their critical
+densities were equal.
+
+\subsubsection{Classification and Regression Trees}
+
+CART~\cite{breiman1984} builds a binary decision tree by recursively
+partitioning the input space to maximize class purity at each split.
+Unlike PRIM's patient peeling, CART commits to a single best split at
+each node, making it susceptible to early lock-in on the most
+discriminative features---typically those associated with the dominant
+critical class. With a depth limit of five, CART produces compact,
+interpretable rules but may fail to recover multi-dimensional
+interactions that only become apparent after several small splits
+in less obvious dimensions.
+
+CART has been applied to scenario analysis in autonomous vehicle
+testing~\cite{mullins2017}, flood inundation modeling~\cite{mauro2022},
+and CI failure classification~\cite{breiman1984}. In each setting,
+its speed and interpretability are advantages, but its greedy
+partitioning strategy means that low-potential critical scenarios---
+whose defining characteristics emerge from combinations of minor
+features---are systematically deprioritized in favor of the splits
+that immediately maximize purity.
+
+\subsubsection{Random Forest}
+
+Random Forest~\cite{breiman2001} trains an ensemble of decision trees on
+bootstrap samples of the data, aggregating their predictions by majority
+vote. The resulting classifier typically achieves higher accuracy than
+any single tree and provides variable importance rankings via
+mean decrease in Gini impurity. In the scenario discovery context,
+RF has been used to rank which infrastructure components most strongly
+predict critical outcomes~\cite{breiman2001}, offering a global
+importance view that complements the local box-based characterizations
+of PRIM and CART.
+
+RF's principal limitation for scenario discovery is interpretability.
+Feature importance scores describe which inputs matter on average across
+the full scenario distribution, but they do not specify the input
+combinations that produce any particular class of critical outcomes.
+An importance score cannot directly tell a practitioner: ``scenarios
+in which segments $A$, $B$, and $C$ are all degraded below these
+thresholds are critical.'' Furthermore, importance scores are dominated
+by high-potential features because those are the inputs most strongly
+correlated with criticality across the full dataset---creating the same
+implicit bias toward expected failures that affects density-based methods.
+
+\subsubsection{Common Limitation}
+
+A shared property of all three methods is the absence of any concept
+of input \emph{severity}. They treat the degradation of a primary
+arterial and a residential side street as equivalent input changes
+if their effects on the outcome distribution are similar. This is
+appropriate for pure prediction tasks, but it means that no standard
+method can distinguish a critical scenario whose cause is
+\emph{expected} (a major highway degraded) from one whose cause is
+\emph{surprising} (only minor roads degraded). The present paper
+introduces the machinery to make and exploit this distinction.
+
+% -----------------------------------------------------------
+\subsection{Exploratory Modeling and Analysis}
+\label{sec:background:ema}
+% -----------------------------------------------------------
+
+Exploratory Modeling and Analysis (EMA) is a paradigm for studying
+complex systems under deep uncertainty---situations where the model
+structure, parameters, or operating environment are themselves
+uncertain~\cite{kwakkel2013ema}. Rather than calibrating a single
+best-estimate model, EMA exercises an ensemble of plausible models
+across a wide scenario space to characterize the range of possible
+system behaviors and identify the conditions under which qualitatively
+different outcomes occur~\cite{lempert2006}.
+
+Scenario discovery within EMA serves the specific function of
+translating the high-dimensional simulation output into interpretable
+scenarios that policymakers or operators can reason about. The
+goal is not prediction accuracy---the scenarios are by definition
+hypothetical---but \emph{comprehensiveness}: ensuring that the
+discovered scenarios represent the full range of ways the system
+can fail, not just the most common or most severe~\cite{bankes1993}.
+This emphasis on representativeness is closely aligned with the
+motivation for scenario potential, which can be viewed as a domain-aware
+stratification variable that EMA-based discovery has lacked.
+
+Prior EMA work has recognized the risk of sample bias but addressed it
+primarily through sampling design (LHS, quasi-Monte Carlo) rather than
+through the discovery method itself~\cite{pruyt2015}. Scenario
+potential shifts the bias-correction mechanism from the sampling stage
+to the discovery stage, making it applicable to existing scenario
+databases regardless of how they were originally sampled.
+
+% -----------------------------------------------------------
+\subsection{Critical Infrastructure Resilience and Failure Mode Analysis}
+\label{sec:background:resilience}
+% -----------------------------------------------------------
+
+The CI resilience literature has long recognized that the most damaging
+failures are often not the most obvious ones. The concept of
+\emph{hidden vulnerabilities}---failure modes that are outside the
+design basis of the system and therefore absent from standard
+risk registers---has been documented in power grid
+analysis~\cite{jaskolka2020}, transportation network
+resilience~\cite{pel2012}, and industrial
+process safety~\cite{oberkampf2002}. Quantitative
+risk assessment frameworks such as fault tree analysis and event
+tree analysis are effective for known failure modes but structurally
+unable to discover failure modes that analysts have not
+pre-specified~\cite{riedmaier2021}.
+
+Simulation-based stress testing partially addresses this limitation by
+allowing emergent failure modes to surface from the simulation output
+rather than from analyst enumeration. However, if the scenario discovery
+step is biased toward high-potential scenarios, the emergent failures
+that appear in the low-SP corner of the scenario space remain hidden
+even from simulation-based analysis. The framework proposed in this
+paper extends the reach of simulation-based stress testing into exactly
+this underexplored region.
+
+Recent work on multi-hazard and compound event risk has further
+emphasized the importance of discovering critical scenarios that arise
+from combinations of individually non-extreme
+inputs~\cite{cova2011}. Low-SP critical scenarios, by definition,
+belong to this class: no single degraded component is individually
+sufficient to cause a critical outcome; the criticality is emergent
+from the combination. Formalizing the concept of scenario potential
+connects the scenario discovery literature to the compound risk
+literature and provides a computationally tractable mechanism for
+systematically targeting this class.
+
+% -----------------------------------------------------------
+\subsection{Research Gap}
+\label{sec:background:gap}
+% -----------------------------------------------------------
+
+The review above identifies a gap at the intersection of three
+research threads. CI simulation-based stress testing provides rich
+scenario datasets, but the discovery methods applied to those datasets
+are blind to the distinction between expected and surprising failures.
+EMA emphasizes representativeness but addresses it through sampling
+design rather than discovery method design. The CI resilience
+literature recognizes hidden and emergent failure modes but lacks
+computational tools to discover them systematically from simulation
+output.
+
+Specifically, no prior work has:
+\begin{itemize}
+    \item formally defined a domain-aware metric that quantifies the
+    ``expectedness'' of a scenario's inputs in terms of infrastructure
+    capacity (scenario potential);
+    \item demonstrated that standard discovery methods exhibit
+    systematic, measurable bias along this metric;
+    \item proposed a discovery method that corrects this bias while
+    preserving the interpretable, axis-aligned output format that makes
+    PRIM results actionable for CI practitioners; or
+    \item validated such a method across multiple independent datasets
+    and multiple independently designed simulation tools.
+\end{itemize}
+
+This paper addresses each of these gaps in turn.

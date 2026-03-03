@@ -1,0 +1,459 @@
+% ============================================================
+\section{Case Study: Wildfire Evacuation Network}
+\label{sec:results}
+% ============================================================
+
+We instantiate the framework of Section~\ref{sec:methods} on a
+wildfire evacuation simulation study for Grass Valley, California.
+The case study provides four independent datasets across two
+independently designed simulation tools, enabling both within-tool
+and cross-tool evaluation of the proposed method.
+
+% -----------------------------------------------------------
+\subsection{Study Area and Simulation Models}
+\label{sec:results:study_area}
+% -----------------------------------------------------------
+
+\subsubsection{Study Area}
+
+Grass Valley is a community of approximately 23,700 residents in
+Nevada County, California, situated in the Sierra Nevada foothills---one
+of the highest wildfire-risk regions in the United States. The
+evacuation scenario modeled is a southbound departure ahead of an
+advancing fire front, with four designated safe zones south of the
+evacuation boundary. The road network in the models contains
+1,876 segments ranging from the two-lane State Highway CA-49
+(65~mph, primary north-south artery) down to single-lane rural
+connectors (25~mph). The network includes natural bottlenecks at
+narrow canyon crossings and bridges.
+
+The primary evacuation outcome is $T_{90}$---the time (hours) from
+evacuation start until 90\% of the approximately 11,850 evacuating
+vehicles have reached a safe zone. This metric follows standard practice
+in evacuation planning~\cite{murray-tuite2013} and is robust to
+isolated stragglers that can inflate $T_{100}$.
+
+\subsubsection{Simulation Tools}
+
+Two independently designed microscopic traffic simulation tools are used
+to provide cross-tool validation of the framework.
+
+\textbf{Fleet} is a web-based evacuation modeling platform developed by
+the Virginia Modeling, Analysis and Simulation Center and funded by the
+DHS Science and Technology Directorate~\cite{fleet_tool}. It uses
+census block group demand data, physics-based vehicle tracking with
+dynamic shortest-path routing, and a one-hour linear departure ramp.
+
+\textbf{Evac-1} is a commercial platform (Ladris Technologies) with
+similar microscopic simulation architecture but higher spatial resolution
+demand data at the individual address level~\cite{evac1_tool}. For this
+study, the Evac-1 road network was aligned with Fleet's boundary through
+manual road block placement, and identical destinations and response
+curves were used to ensure the tools model the same physical scenario.
+
+The two simulators differ in their internal demand representations,
+routing implementations, and traffic flow models. Finding that the
+framework yields consistent results across both tools therefore provides
+evidence that observed effects are properties of the scenario space rather
+than artifacts of any one simulator.
+
+% -----------------------------------------------------------
+\subsection{Experimental Design}
+\label{sec:results:design}
+% -----------------------------------------------------------
+
+\subsubsection{Input Space}
+
+Each of the 1,876 road segments contributes one input dimension: its
+speed limit under the scenario, ranging from 25~mph (maximum degradation)
+to its default free-flow value. Lanes are held at their default values.
+Element potential is defined as $P(i) = \text{lanes}_i \times \text{speed}_i$
+per~\eqref{eq:potential}, and scenario potential $\SP(\mathbf{x})$ is
+computed via~\eqref{eq:sp} over the subset of segments whose speed
+is reduced below their default value.
+
+\subsubsection{Datasets}
+
+Four independent 2,000-scenario Latin Hypercube samples were generated
+for a companion conference paper that introduced the Z-PRIM concept
+without a thorough method comparison~\cite{foytik_conf}. This
+journal paper provides that comparison across all four datasets.
+Table~\ref{tab:datasets} summarizes the experimental conditions.
+
+\begin{table}[!t]
+\renewcommand{\arraystretch}{1.2}
+\caption{Experimental Datasets}
+\label{tab:datasets}
+\centering
+\begin{tabular}{@{}lllccc@{}}
+\toprule
+ID & Simulator & Sample & Threshold & Critical & Features \\
+\midrule
+C1-E & Evac-1 & Broad LHS   & Q50 & 50.0\% & 87 \\
+C2-E & Evac-1 & Targeted LHS & Q75 & 25.0\% & 28 \\
+C1-F & Fleet  & Broad LHS   & Q50 & 70.5\% & 34 \\
+C2-F & Fleet  & Targeted LHS & Q75 & 40.3\% & 10 \\
+\bottomrule
+\multicolumn{6}{l}{\footnotesize Features = segments passing the frequency filter.}
+\end{tabular}
+\end{table}
+
+The broad LHS datasets (C1-E, C1-F) sample uniformly across all active
+segments, producing a scenario space with approximately balanced critical
+rates. The targeted LHS datasets (C2-E, C2-F) are independent draws
+that converged toward higher-criticality configurations by preferentially
+sampling known high-T90 segments; applying the median threshold to these
+would classify nearly all scenarios as critical, yielding a degenerate
+discovery problem. Q75 is therefore used for the targeted datasets to
+isolate the top quartile of an already-severe population.
+
+The \emph{features} column reflects the number of segments that appear
+in enough scenarios to carry predictive information; the full 1,876-segment
+space is reduced to this tractable subset via the $\chi^2$ feature selection
+step in Fig.~\ref{alg:zprim}.
+
+\subsubsection{Structural Characteristics}
+
+Table~\ref{tab:sp_dist} shows the distribution of critical scenarios
+across the five SP quintile bins for each dataset. All four datasets
+share the same qualitative pattern: the number of critical scenarios
+increases monotonically from Bin~1 (lowest potential) to Bin~5 (highest
+potential). This structural imbalance is the root cause of baseline method
+bias---any method that maximizes critical scenario density is naturally
+drawn toward the high-SP bins where critical scenarios are most
+concentrated.
+
+\begin{table}[!t]
+\renewcommand{\arraystretch}{1.2}
+\caption{Critical Scenario Counts by SP Quintile Bin}
+\label{tab:sp_dist}
+\centering
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Dataset & Bin 1 & Bin 2 & Bin 3 & Bin 4 & Bin 5 & Total \\
+\midrule
+C1-E & 122 & 155 & 207 & 228 & 288 & 1,000 \\
+C2-E &  15 &  44 &  81 & 130 & 230 &   500 \\
+C1-F & 252 & 301 & 323 & 359 & 382 & 1,617 \\
+C2-F &  87 & 139 & 152 & 169 & 259 &   806 \\
+\bottomrule
+\multicolumn{7}{l}{\footnotesize Bin 1 = lowest SP quintile; Bin 5 = highest.}
+\end{tabular}
+\end{table}
+
+% -----------------------------------------------------------
+\subsection{Baseline Method Results}
+\label{sec:results:baselines}
+% -----------------------------------------------------------
+
+Table~\ref{tab:baselines} reports bias ratio, recall, precision, and
+completeness index for standard PRIM, CART, and Random Forest across all
+four datasets. None of the three methods incorporates scenario potential
+in its objective.
+
+\begin{table*}[!t]
+\renewcommand{\arraystretch}{1.2}
+\caption{Baseline Method Results}
+\label{tab:baselines}
+\centering
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Dataset & Method & Lo-Pot Recall & Hi-Pot Recall & Bias Ratio & CI & $N$ Disc. \\
+\midrule
+C1-E & PRIM  & 0.853 & 0.864 & 1.01$\times$ & 0.752 & 999 \\
+     & CART  & 0.866 & 0.901 & 1.04$\times$ & 0.751 & 982 \\
+     & RF    & 0.850 & 0.869 & 1.02$\times$ & 0.752 & 969 \\
+\midrule
+C2-E & PRIM  & 0.741 & 0.700 & 0.94$\times$ & 0.743 & 489 \\
+     & CART  & 0.921 & 0.885 & 0.96$\times$ & 0.740 & 502 \\
+     & RF    & 0.574 & 0.794 & 1.39$\times$ & 0.732 & 407 \\
+\midrule
+C1-F & PRIM  & 1.000 & 1.000 & 1.00$\times$ & 0.764 & 2,292 \\
+     & CART  & 0.927 & 0.929 & 1.00$\times$ & 0.763 & 1,700 \\
+     & RF    & 0.998 & 0.997 & 1.00$\times$ & 0.764 & 1,945 \\
+\midrule
+C2-F & PRIM  & 0.216 & 0.629 & \textbf{2.92}$\times$ & 0.761 & 511 \\
+     & CART  & 0.941 & 0.932 & 0.99$\times$ & 0.792 & 790 \\
+     & RF    & 0.976 & 1.000 & 1.02$\times$ & 0.791 & 816 \\
+\bottomrule
+\multicolumn{7}{l}{\footnotesize CI = completeness index~\eqref{eq:ci};
+Lo-Pot = Bins 1--2; Hi-Pot = Bins 4--5; PRIM C1-F step = 0 (full dataset).}
+\end{tabular}
+\end{table*}
+
+\textbf{Broad LHS datasets (C1-E, C1-F).}
+On the broad samples, all three baselines produce near-neutral bias
+(1.00--1.04$\times$). The uniform LHS coverage means that critical scenarios
+are spread across potential bins in rough proportion to the bin sizes in
+Table~\ref{tab:sp_dist}, leaving little room for methods to differentiate
+by potential. For C1-F, PRIM degenerates to step~0---it accepts the full
+dataset as its box because the 34-feature space with 70.5\% critical rate
+provides no improvement from peeling. CART and RF achieve equivalent
+near-neutral coverage.
+
+\textbf{Targeted LHS datasets (C2-E, C2-F).}
+The converged samples sharpen the contrast between methods.
+On C2-E, RF bias rises to 1.39$\times$---the learned model weights
+high-potential segments as most predictive because they dominate the
+critical class in the targeted sample.
+On C2-F, standard PRIM produces the highest bias of any method across
+any dataset: \textbf{2.92$\times$}. Its discovered box contains 81\%
+critical scenarios (high precision) but achieves only 21.6\% low-potential
+recall versus 62.9\% high-potential recall. PRIM has identified a tight,
+dense region of the high-SP space, missing the low-SP critical cluster
+almost entirely (Bin~1 recall = 5.8\%). CART and RF remain near-neutral
+on C2-F, suggesting that ensemble coverage is more robust to this bias
+than box-based methods---but neither method actively targets low-SP scenarios.
+
+% -----------------------------------------------------------
+\subsection{Z-PRIM Results}
+\label{sec:results:zprim}
+% -----------------------------------------------------------
+
+Table~\ref{tab:zprim} reports Z-PRIM results across all four datasets.
+Z-PRIM parameters are identical to the standard PRIM baseline
+($\alpha = 0.05$, $n_{\min} = 50$, same feature selection) with the
+sole change being the box objective: $\overline{Z}$~\eqref{eq:zprim_obj}
+rather than critical density.
+
+\begin{table}[!t]
+\renewcommand{\arraystretch}{1.2}
+\caption{Z-PRIM Results}
+\label{tab:zprim}
+\centering
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Dataset & Lo-Pot & Hi-Pot & Bias Ratio & CI & $N$ Disc. \\
+\midrule
+C1-E & 0.119 & 0.134 & 1.12$\times$          & 0.761 & 127 \\
+C2-E & 0.257 & 0.030 & \textbf{0.12}$\times$ & 0.772 & 132 \\
+C1-F & 0.290 & 0.026 & \textbf{0.09}$\times$ & 0.710 & 279 \\
+C2-F & 0.320 & 0.000 & \textbf{0.00}$\times$ & 0.418 & 127 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:zprim_bins} provides the per-bin recall breakdown,
+showing how discovery is distributed across the potential spectrum.
+
+\begin{table}[!t]
+\renewcommand{\arraystretch}{1.2}
+\caption{Z-PRIM Per-Bin Recall}
+\label{tab:zprim_bins}
+\centering
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Dataset & Bin 1 & Bin 2 & Bin 3 & Bin 4 & Bin 5 \\
+\midrule
+C1-E & 0.123 & 0.116 & 0.116 & 0.123 & 0.146 \\
+C2-E & 0.400 & 0.114 & 0.123 & 0.046 & 0.013 \\
+C1-F & 0.385 & 0.196 & 0.065 & 0.042 & 0.011 \\
+C2-F & 0.575 & 0.065 & 0.020 & 0.000 & 0.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{C1-F --- strongest bias reversal (0.09$\times$).}
+On the broad Fleet sample, Z-PRIM discovers 279 scenarios (196 critical,
+70.3\% precision) concentrated in Bins~1--2. Bin~1 recall (38.5\%) exceeds
+Bin~5 recall (1.1\%) by a factor of 35. Without any timeout artifact in
+the T90 distribution, the Z score gradient is sharp and Z-PRIM peels
+aggressively away from high-potential edges until the box contains
+primarily low-SP, high-T90 scenarios.
+
+\textbf{C2-E --- strong reversal on Evac-1 (0.12$\times$).}
+On the targeted Evac-1 sample, Z-PRIM discovers 132 scenarios (30 critical,
+22.7\% precision). Despite the lower absolute precision, the bias signal
+is pronounced: Bin~1 recall is 40.0\% while Bin~5 recall is only 1.3\%.
+The completeness index (0.772) is the highest across all Z-PRIM runs,
+indicating that while discovery is directionally low-SP, it is not
+narrowly concentrated in a single bin.
+
+\textbf{C2-F --- perfect bias reversal (0.00$\times$).}
+On the targeted Fleet sample, all 62 critical scenarios in Z-PRIM's box
+belong to Bins~1--2; not a single Bin~4 or Bin~5 critical scenario is
+discovered. This complete reversal relative to standard PRIM's 2.92$\times$
+on the same dataset represents the sharpest contrast in the study.
+The lower completeness index (0.418) reflects the narrow 10-feature space:
+with only ten segments available to peel, Z-PRIM exhausts its search
+space quickly and settles in a highly concentrated low-SP box.
+
+\textbf{C1-E --- notable exception (1.12$\times$).}
+On the broad Evac-1 sample, Z-PRIM achieves 100\% precision (all 127
+discovered scenarios are critical) but a slightly high-SP bias ratio.
+Inspection of the Z score distribution reveals that the highest-Z scenarios
+in this dataset cluster near the median SP value rather than at very low SP.
+This occurs because the broad LHS produces a relatively flat SP distribution
+with no strong low-SP concentration of high-T90 scenarios; Z-PRIM finds the
+precision-optimal box, which happens to sit at slightly above-neutral
+potential. The result is still useful---every discovered scenario is a
+confirmed critical scenario---but does not exhibit the directional reversal
+seen in the other three datasets.
+
+% -----------------------------------------------------------
+\subsection{Method Comparison}
+\label{sec:results:comparison}
+% -----------------------------------------------------------
+
+Table~\ref{tab:comparison} consolidates all methods for direct
+cross-method comparison on each dataset. The interpretability column
+reflects whether the method produces explicit, actionable input-space
+boundaries for emergency planning purposes.
+
+\begin{table*}[!t]
+\renewcommand{\arraystretch}{1.2}
+\caption{Full Method Comparison Across All Datasets}
+\label{tab:comparison}
+\centering
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Dataset & Method & Recall & Precision & Bias Ratio & CI & Interpretable \\
+\midrule
+\multirow{4}{*}{C1-E}
+ & Z-PRIM & 12.7\% & 100\%  & 1.12$\times$ & 0.761 & \checkmark \\
+ & PRIM   & 85.7\% &  85.8\% & 1.01$\times$ & 0.752 & \checkmark \\
+ & CART   & 88.5\% &  90.1\% & 1.04$\times$ & 0.751 & Partial \\
+ & RF     & 86.1\% &  88.9\% & 1.02$\times$ & 0.752 & \\
+\midrule
+\multirow{4}{*}{C2-E}
+ & Z-PRIM &  6.0\% &  22.7\% & \textbf{0.12}$\times$ & 0.772 & \checkmark \\
+ & PRIM   & 72.0\% &  73.6\% & 0.94$\times$ & 0.743 & \checkmark \\
+ & CART   & 89.0\% &  88.7\% & 0.96$\times$ & 0.740 & Partial \\
+ & RF     & 77.0\% &  94.6\% & 1.39$\times$ & 0.732 & \\
+\midrule
+\multirow{4}{*}{C1-F}
+ & Z-PRIM & 12.1\% &  70.3\% & \textbf{0.09}$\times$ & 0.710 & \checkmark \\
+ & PRIM   & 100\%  &  70.6\% & 1.00$\times$ & 0.764 & \checkmark \\
+ & CART   & 92.9\% &  88.4\% & 1.00$\times$ & 0.763 & Partial \\
+ & RF     & 99.8\% &  83.0\% & 1.00$\times$ & 0.764 & \\
+\midrule
+\multirow{4}{*}{C2-F}
+ & Z-PRIM &  7.7\% &  48.8\% & \textbf{0.00}$\times$ & 0.418 & \checkmark \\
+ & PRIM   & 51.4\% &  81.0\% & \textbf{2.92}$\times$ & 0.761 & \checkmark \\
+ & CART   & 93.6\% &  95.4\% & 0.99$\times$ & 0.792 & Partial \\
+ & RF     & 99.0\% &  97.8\% & 1.02$\times$ & 0.791 & \\
+\bottomrule
+\multicolumn{7}{l}{\footnotesize CI = completeness index; PRIM C1-F step = 0.}
+\end{tabular}
+\end{table*}
+
+Two complementary trade-offs structure the comparison. First, there is a
+\emph{recall--bias} trade-off: baselines achieve 51--100\% recall but with
+bias ratios ranging from 0.94$\times$ to 2.92$\times$; Z-PRIM achieves
+6--13\% recall but steers bias to 0.00--0.12$\times$ on three of four
+datasets. Second, there is a \emph{precision--completeness} trade-off:
+Z-PRIM's Ladris C1-E box achieves perfect precision (100\%) but lower
+completeness (0.761) than baselines, while baselines spread their discoveries
+more broadly but without directional targeting.
+
+The sharpest contrast is on C2-F: standard PRIM (2.92$\times$) versus
+Z-PRIM (0.00$\times$) on the same dataset, with both methods producing
+interpretable box boundaries. The scenario that standard PRIM identifies as
+the high-density critical region is almost completely disjoint from the
+low-SP cluster that Z-PRIM targets. In an operational context, using only
+standard PRIM on this dataset would leave the entire low-SP critical region
+undiscovered.
+
+% -----------------------------------------------------------
+\subsection{Cross-Tool Spatial Validation}
+\label{sec:results:spatial}
+% -----------------------------------------------------------
+
+A key validation of the framework is whether Z-PRIM's low-SP focus
+manifests as consistent geographic targeting across the two independently
+designed simulators. We assess this through segment-frequency analysis:
+for each discovered scenario set, we count how often each road segment
+appears as a blocked element, then aggregate by named road and geographic
+centroid.
+
+\subsubsection{Shared Top Roads}
+
+Applying a normalized road-name matching procedure across the two naming
+conventions (e.g., ``Dog Bar Road'' vs.\ ``DOG BAR RD''), we find that
+four roads appear in the top-20 Z-PRIM segments for \emph{both} simulators
+across the combined conv1/conv2 datasets:
+
+\begin{table}[!t]
+\renewcommand{\arraystretch}{1.2}
+\caption{Roads in Top-20 Z-PRIM Segments for Both Simulators}
+\label{tab:cross_tool}
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Road (normalized) & Evac-1 name & Fleet name \\
+\midrule
+COLFAX HWY        & Colfax Highway     & COLFAX HWY \\
+LOWER COLFAX RD   & Lower Colfax Road  & LOWER COLFAX RD \\
+MCCOURTNEY RD     & McCourtney Road    & MCCOURTNEY RD \\
+RATTLESNAKE RD    & Rattlesnake Road   & RATTLESNAKE RD \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These four roads form the eastern corridor of the Grass Valley network.
+They are characterized by moderate to low potential---two-lane roads
+with lower free-flow speeds than the primary CA-49 artery---and they
+serve as the primary connector routes between eastern residential areas
+and the southern safe zones. Both simulators independently identify
+blockages on these routes as the defining characteristic of the
+surprising critical scenario cluster.
+
+In contrast, standard PRIM from Fleet leads with CA-49 (the
+highest-potential route), and standard PRIM from Evac-1 leads with
+Colfax Highway and Dog Bar Road by raw frequency count---reflecting
+the high-SP critical concentration in those datasets. The cross-tool
+convergence of Z-PRIM on the eastern corridor, but not of standard PRIM,
+is consistent with the framework's design: maximizing $\overline{Z}$
+explicitly steers away from the dominant high-potential routes regardless
+of which simulator generates the data.
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fleet_conv2_method_heatmaps.png}
+  \caption{Gaussian KDE spatial frequency distributions for all four discovery
+    methods on dataset C2-F (Fleet targeted LHS, the dataset with the
+    greatest bias contrast). Each panel plots frequency-weighted segment
+    centroids as a KDE density surface; light gray lines show the full road
+    network for reference. Z-PRIM concentrates in the eastern corridor
+    (lower-right), while PRIM, CART, and RF center on the higher-capacity
+    western routes. JSD between Z-PRIM and PRIM on this dataset is 0.44.}
+  \label{fig:heatmaps}
+\end{figure*}
+
+\subsubsection{Spatial Distribution Divergence}
+
+Fig.~\ref{fig:heatmaps} shows the Gaussian KDE spatial distributions for
+all four methods on dataset C2-F, the case with the greatest bias contrast. To quantify the divergence
+between Z-PRIM and each baseline, Table~\ref{tab:jsd} reports the
+Jensen-Shannon divergence~\eqref{eq:jsd} computed on a 200$\times$200
+spatial grid over the network bounding box.
+
+\begin{table}[!t]
+\renewcommand{\arraystretch}{1.2}
+\caption{Jensen-Shannon Divergence: Z-PRIM vs.\ Baselines}
+\label{tab:jsd}
+\centering
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Dataset & vs.\ PRIM & vs.\ CART & vs.\ RF \\
+\midrule
+C1-E & 0.133 & 0.132 & 0.131 \\
+C2-E & 0.167 & 0.163 & 0.155 \\
+C1-F & 0.179 & 0.156 & 0.166 \\
+C2-F & \textbf{0.444} & \textbf{0.404} & \textbf{0.405} \\
+\bottomrule
+\multicolumn{4}{l}{\footnotesize JSD $\in [0,1]$; 0 = identical, 1 = completely different.}
+\end{tabular}
+\end{table}
+
+The broad LHS datasets (C1-E, C1-F) show moderate divergence
+(0.13--0.18): Z-PRIM selects a concentrated subset (127--279 scenarios)
+whose spatial distribution differs in shape from the larger baseline sets
+(969--2,292 scenarios) even though both cover the same general network.
+The targeted Fleet dataset (C2-F) shows substantially higher divergence
+($\approx 0.44$), consistent with Z-PRIM targeting a fundamentally
+different spatial cluster than PRIM, CART, or RF on this dataset. This
+is also the dataset with the highest PRIM bias ratio (2.92$\times$),
+confirming that spatial divergence co-varies with the bias metric:
+when a baseline method most strongly gravitates toward the high-SP
+region, Z-PRIM's spatial footprint diverges from it the most.
