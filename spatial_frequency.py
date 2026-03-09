@@ -455,26 +455,55 @@ def plot_method_heatmaps(method_dfs: dict, key: str, full_network: dict,
         "Random Forest",
     ]
 
-    # --- Compute Z-PRIM bounding box from its top-frequency segments ---
-    # Used to annotate all four panels so the reader can directly compare
-    # where Z-PRIM concentrates vs. where the baselines do.
+    # --- Compute Z-PRIM exclusive bounding box ---
+    # Find segments where Z-PRIM's normalized frequency exceeds the maximum
+    # normalized frequency across all baseline methods. This isolates the
+    # geographic region that Z-PRIM uniquely concentrates on — which will
+    # appear empty or sparse in the baseline panels, making the contrast clear.
     zprim_bbox = None
     zprim_df = method_dfs.get("Z-PRIM")
-    if zprim_df is not None and not zprim_df.empty:
+    baseline_dfs = {k: method_dfs[k] for k in ("Standard PRIM", "CART", "RF")
+                    if method_dfs.get(k) is not None}
+    if zprim_df is not None and not zprim_df.empty and baseline_dfs:
         zvalid = zprim_df.dropna(subset=["lat", "lon"])
-        zvalid = zvalid[zvalid["frequency"] > 0]
-        if len(zvalid) >= 5:
-            # Retain top-50% by frequency to focus the box on the hot spot
-            freq_thresh = zvalid["frequency"].quantile(0.50)
-            zhot = zvalid[zvalid["frequency"] >= freq_thresh]
-            pad_lon = (zhot["lon"].max() - zhot["lon"].min()) * 0.12
-            pad_lat = (zhot["lat"].max() - zhot["lat"].min()) * 0.12
-            zprim_bbox = dict(
-                lon0=zhot["lon"].min() - pad_lon,
-                lon1=zhot["lon"].max() + pad_lon,
-                lat0=zhot["lat"].min() - pad_lat,
-                lat1=zhot["lat"].max() + pad_lat,
+        zvalid = zvalid[zvalid["frequency"] > 0].copy()
+        if len(zvalid) >= 3:
+            # Normalize Z-PRIM frequencies to [0, 1]
+            zmax = zvalid["frequency"].max()
+            zvalid["norm_freq"] = zvalid["frequency"] / zmax
+
+            # For each segment, find its max normalized frequency across baselines
+            baseline_norm: dict = {}
+            for bdf in baseline_dfs.values():
+                if bdf is None or bdf.empty:
+                    continue
+                bmax = bdf["frequency"].max()
+                for _, row in bdf.iterrows():
+                    sid = row["segment_id"]
+                    val = row["frequency"] / bmax
+                    baseline_norm[sid] = max(baseline_norm.get(sid, 0.0), val)
+
+            zvalid["baseline_max"] = zvalid["segment_id"].map(
+                lambda s: baseline_norm.get(s, 0.0)
             )
+            # Exclusive score: how much more prominent in Z-PRIM than any baseline
+            zvalid["exclusive"] = zvalid["norm_freq"] - zvalid["baseline_max"]
+            zhot = zvalid[zvalid["exclusive"] > 0].nlargest(
+                max(3, len(zvalid) // 2), "exclusive"
+            )
+            if len(zhot) >= 2:
+                pad_lon = max((zhot["lon"].max() - zhot["lon"].min()) * 0.15, 0.01)
+                pad_lat = max((zhot["lat"].max() - zhot["lat"].min()) * 0.15, 0.005)
+                zprim_bbox = dict(
+                    lon0=zhot["lon"].min() - pad_lon,
+                    lon1=zhot["lon"].max() + pad_lon,
+                    lat0=zhot["lat"].min() - pad_lat,
+                    lat1=zhot["lat"].max() + pad_lat,
+                )
+                print(f"  Z-PRIM exclusive bbox: "
+                      f"lon [{zprim_bbox['lon0']:.4f}, {zprim_bbox['lon1']:.4f}]  "
+                      f"lat [{zprim_bbox['lat0']:.4f}, {zprim_bbox['lat1']:.4f}]  "
+                      f"({len(zhot)} exclusive segments)")
 
     fig, axes = plt.subplots(2, 2, figsize=(16, 13))
     fig.suptitle(
