@@ -407,18 +407,19 @@ is consistent with the framework's design: maximizing $\overline{Z}$
 explicitly steers away from the dominant high-potential routes regardless
 of which simulator generates the data.
 
-\begin{figure*}[!t]
+\begin{figure}[!t]
   \centering
-  \includegraphics[width=\textwidth]{figures/fleet_conv2_method_heatmaps.png}
-  \caption{Gaussian KDE spatial frequency distributions for all four discovery
-    methods on dataset C2-F (Fleet targeted LHS, the dataset with the
-    greatest bias contrast). Each panel plots frequency-weighted segment
-    centroids as a KDE density surface; light gray lines show the full road
-    network for reference. Z-PRIM concentrates in the eastern corridor
-    (lower-right), while PRIM, CART, and RF center on the higher-capacity
-    western routes. JSD between Z-PRIM and PRIM on this dataset is 0.44.}
+  \includegraphics[width=\columnwidth]{figures/fleet_conv2_contrast_overlay.png}
+  \caption{Spatial contrast of discovered scenarios on dataset C2-F (Fleet
+    targeted LHS, the dataset with the greatest bias contrast). Red density:
+    pooled baseline coverage (PRIM, CART, and RF combined). Blue density:
+    Z-PRIM. Light gray lines show the full road network. The baselines
+    concentrate on the high-capacity western corridor (CA-49 and connecting
+    arterials); Z-PRIM focuses exclusively on the lower-capacity eastern
+    corridor. The two clusters are largely disjoint, consistent with the
+    JSD of 0.44 between Z-PRIM and standard PRIM on this dataset.}
   \label{fig:heatmaps}
-\end{figure*}
+\end{figure}
 
 \subsubsection{Spatial Distribution Divergence}
 

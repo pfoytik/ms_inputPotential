@@ -592,6 +592,125 @@ def plot_method_heatmaps(method_dfs: dict, key: str, full_network: dict,
     print(f"  Saved: {out_path.name}")
 
 
+def plot_contrast_overlay(method_dfs: dict, key: str, full_network: dict,
+                          out_path: Path):
+    """Single-panel contrast: combined baseline KDE (red) vs Z-PRIM KDE (blue).
+
+    All three baseline methods are pooled into one red layer so the reader
+    sees the full extent of conventional discovery. Z-PRIM is overlaid in
+    blue, immediately showing which areas it shares with the baselines and
+    — more importantly — which high-SP areas it avoids entirely.
+    """
+    from scipy.stats import gaussian_kde
+    from matplotlib.lines import Line2D
+
+    # Background network
+    bg_lons, bg_lats = [], []
+    for info in full_network.values():
+        if info.get("lat") is not None and info.get("lon") is not None:
+            bg_lons.append(info["lon"])
+            bg_lats.append(info["lat"])
+    if not bg_lons:
+        print("  WARN: no network coordinates — contrast overlay skipped")
+        return
+
+    lon_min, lon_max = min(bg_lons), max(bg_lons)
+    lat_min, lat_max = min(bg_lats), max(bg_lats)
+
+    GRID_RES = 200
+    grid_lon = np.linspace(lon_min, lon_max, GRID_RES)
+    grid_lat = np.linspace(lat_min, lat_max, GRID_RES)
+    XX, YY   = np.meshgrid(grid_lon, grid_lat)
+    positions = np.vstack([XX.ravel(), YY.ravel()])
+
+    def build_kde_surface(df):
+        """Return normalized KDE surface array, or None if insufficient data."""
+        if df is None or df.empty:
+            return None
+        valid = df.dropna(subset=["lat", "lon"])
+        valid = valid[valid["frequency"] > 0]
+        if len(valid) < 3:
+            return None
+        freqs   = valid["frequency"].values.astype(int)
+        lons_wt = np.repeat(valid["lon"].values, freqs)
+        lats_wt = np.repeat(valid["lat"].values, freqs)
+        try:
+            kde = gaussian_kde(np.vstack([lons_wt, lats_wt]),
+                               bw_method="silverman")
+            Z = kde(positions).reshape(XX.shape)
+            return Z / Z.max()   # normalize to [0, 1]
+        except Exception:
+            return None
+
+    # Pool baseline frequencies: sum across PRIM, CART, RF per segment
+    baseline_labels = ["Standard PRIM", "CART", "RF"]
+    combined_rows = []
+    for label in baseline_labels:
+        df = method_dfs.get(label)
+        if df is not None and not df.empty:
+            combined_rows.append(df[["segment_id", "lat", "lon", "frequency"]])
+    baseline_surface = None
+    if combined_rows:
+        combined = (pd.concat(combined_rows)
+                    .groupby(["segment_id", "lat", "lon"], dropna=False)
+                    .agg(frequency=("frequency", "sum"))
+                    .reset_index())
+        baseline_surface = build_kde_surface(combined)
+
+    zprim_surface = build_kde_surface(method_dfs.get("Z-PRIM"))
+
+    if baseline_surface is None and zprim_surface is None:
+        print("  WARN: no KDE data for contrast overlay — skipped")
+        return
+
+    fig, ax = plt.subplots(figsize=(9, 7))
+    fig.suptitle(
+        f"Spatial Discovery Contrast — {key}\n"
+        "Baseline methods (red) vs. Z-PRIM (blue)",
+        fontsize=12, fontweight="bold",
+    )
+
+    # Gray road network
+    ax.scatter(bg_lons, bg_lats, s=0.4, c="lightgray", alpha=0.4,
+               zorder=1, rasterized=True)
+
+    thresh = 40   # percentile below which KDE is masked
+
+    if baseline_surface is not None:
+        bm = np.percentile(baseline_surface, thresh)
+        b_masked = np.where(baseline_surface > bm, baseline_surface, np.nan)
+        ax.contourf(XX, YY, b_masked, levels=10, cmap="Reds",
+                    alpha=0.60, zorder=2)
+        ax.contour(XX, YY, baseline_surface, levels=5, colors="#b2182b",
+                   linewidths=0.4, alpha=0.30, zorder=3)
+
+    if zprim_surface is not None:
+        zm = np.percentile(zprim_surface, thresh)
+        z_masked = np.where(zprim_surface > zm, zprim_surface, np.nan)
+        ax.contourf(XX, YY, z_masked, levels=10, cmap="Blues",
+                    alpha=0.75, zorder=4)
+        ax.contour(XX, YY, zprim_surface, levels=5, colors="#2166ac",
+                   linewidths=0.5, alpha=0.40, zorder=5)
+
+    # Legend
+    legend_elements = [
+        Line2D([0], [0], color="#b2182b", lw=6, alpha=0.6,
+               label="Baselines (PRIM + CART + RF)"),
+        Line2D([0], [0], color="#2166ac", lw=6, alpha=0.75,
+               label="Z-PRIM"),
+    ]
+    ax.legend(handles=legend_elements, loc="upper left", fontsize=10,
+              framealpha=0.85)
+
+    ax.set_xlim(lon_min, lon_max)
+    ax.set_ylim(lat_min, lat_max)
+    _style_map_ax(ax)
+    plt.tight_layout(rect=[0, 0, 1, 0.93])
+    plt.savefig(out_path, dpi=150, bbox_inches="tight")
+    plt.close()
+    print(f"  Saved: {out_path.name}")
+
+
 def _style_map_ax(ax):
     """Apply consistent map-axis styling."""
     ax.set_xlabel("Longitude", fontsize=9)
@@ -684,7 +803,7 @@ def process_dataset(key: str, cfg: dict, top_n: int, networks: dict):
     plot_spatial_scatter(zprim_df, prim_df, key,
                          SPATIAL_DIR / f"{key}_spatial_scatter.png")
 
-    # 4-method KDE heatmap
+    # 4-method KDE heatmap and single-panel contrast overlay
     method_dfs = {
         "Z-PRIM":        zprim_df,
         "Standard PRIM": prim_df,
@@ -693,6 +812,8 @@ def process_dataset(key: str, cfg: dict, top_n: int, networks: dict):
     }
     plot_method_heatmaps(method_dfs, key, network,
                          SPATIAL_DIR / f"{key}_method_heatmaps.png")
+    plot_contrast_overlay(method_dfs, key, network,
+                          SPATIAL_DIR / f"{key}_contrast_overlay.png")
 
     return zprim_df, prim_df, cart_df, rf_df
 
