@@ -137,6 +137,10 @@ A.~G. Hobeika and C.~Kim, ``Comparison of traffic assignments in evacuation
   modeling,'' \emph{{IEEE} Transactions on Engineering Management}, vol.~45,
   no.~2, pp. 192--198, 1998.
 
+\bibitem{shannon1948mathematical}
+C.~E. Shannon, ``A mathematical theory of communication,'' \emph{The Bell
+  system technical journal}, vol.~27, no.~3, pp. 379--423, 1948.
+
 \bibitem{fleet_tool}
 {Virginia Modeling, Analysis and Simulation Center (VMASC)}, ``{Fleet}: A
   web-based evacuation modeling platform,'' \url{https://fleet.vmasc.odu.edu},

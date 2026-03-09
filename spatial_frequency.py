@@ -455,6 +455,27 @@ def plot_method_heatmaps(method_dfs: dict, key: str, full_network: dict,
         "Random Forest",
     ]
 
+    # --- Compute Z-PRIM bounding box from its top-frequency segments ---
+    # Used to annotate all four panels so the reader can directly compare
+    # where Z-PRIM concentrates vs. where the baselines do.
+    zprim_bbox = None
+    zprim_df = method_dfs.get("Z-PRIM")
+    if zprim_df is not None and not zprim_df.empty:
+        zvalid = zprim_df.dropna(subset=["lat", "lon"])
+        zvalid = zvalid[zvalid["frequency"] > 0]
+        if len(zvalid) >= 5:
+            # Retain top-50% by frequency to focus the box on the hot spot
+            freq_thresh = zvalid["frequency"].quantile(0.50)
+            zhot = zvalid[zvalid["frequency"] >= freq_thresh]
+            pad_lon = (zhot["lon"].max() - zhot["lon"].min()) * 0.12
+            pad_lat = (zhot["lat"].max() - zhot["lat"].min()) * 0.12
+            zprim_bbox = dict(
+                lon0=zhot["lon"].min() - pad_lon,
+                lon1=zhot["lon"].max() + pad_lon,
+                lat0=zhot["lat"].min() - pad_lat,
+                lat1=zhot["lat"].max() + pad_lat,
+            )
+
     fig, axes = plt.subplots(2, 2, figsize=(16, 13))
     fig.suptitle(
         f"Spatial Discovery Heatmaps — {key}\n"
@@ -509,6 +530,27 @@ def plot_method_heatmaps(method_dfs: dict, key: str, full_network: dict,
                 c=valid["frequency"], cmap=cmap, alpha=0.75,
                 edgecolors="none", zorder=2,
             )
+
+        # Dashed bounding box marking the Z-PRIM cluster on every panel
+        if zprim_bbox is not None:
+            from matplotlib.patches import FancyArrowPatch, Rectangle
+            rect = Rectangle(
+                (zprim_bbox["lon0"], zprim_bbox["lat0"]),
+                zprim_bbox["lon1"] - zprim_bbox["lon0"],
+                zprim_bbox["lat1"] - zprim_bbox["lat0"],
+                linewidth=1.5, edgecolor="black", facecolor="none",
+                linestyle="--", zorder=5,
+            )
+            ax.add_patch(rect)
+            # Label only on the baseline panels so it doesn't obscure Z-PRIM's KDE
+            if method_label != "Z-PRIM":
+                cx = (zprim_bbox["lon0"] + zprim_bbox["lon1"]) / 2
+                cy = zprim_bbox["lat1"]
+                ax.text(cx, cy, "Z-PRIM\ncluster", ha="center", va="bottom",
+                        fontsize=7.5, color="black", style="italic",
+                        zorder=6,
+                        bbox=dict(boxstyle="round,pad=0.2", fc="white",
+                                  ec="none", alpha=0.7))
 
         ax.set_title(title, fontsize=10, fontweight="bold")
         ax.set_xlim(lon_min, lon_max)

@@ -88,7 +88,8 @@ so that $\SP(\mathbf{x}) \in [0, 1]$. A scenario with $\SP \approx 1$
 degrades nearly all of the system's high-capacity infrastructure---an
 expected, easily anticipated failure. A scenario with $\SP \approx 0$
 achieves a critical outcome through degradations to low-capacity elements
-only---a \emph{surprising} failure that standard discovery methods tend to miss.
+only---a \emph{surprising} failure that standard discovery methods tend to miss
+(Section~\ref{sec:methods:surprise}).
 
 % -----------------------------------------------------------
 \subsection{Surprise Score}
@@ -153,6 +154,37 @@ Low $\normEvac$  & High $\normSP$ & $\approx 0.0$ & Non-critical, major routes \
 \bottomrule
 \end{tabular}
 \end{table}
+
+\subsubsection{Information-Theoretic Grounding}
+\label{sec:methods:surprisal}
+
+The term \emph{surprise} is used in the precise sense of
+\emph{self-information}~\cite{shannon1948mathematical}. For a scenario $\mathbf{x}$,
+define its surprisal as:
+%
+\begin{equation}
+    s(\mathbf{x}) = -\log P\bigl(\text{critical} \mid \SP(\mathbf{x})\bigr),
+    \label{eq:surprisal}
+\end{equation}
+%
+where $P(\text{critical} \mid \SP(\mathbf{x}))$ is the empirical probability
+of a critical outcome given the scenario's potential level. Scenarios with
+low $\SP$ have low prior probability of criticality and therefore high
+surprisal; scenarios with high $\SP$ degrade the dominant high-capacity
+elements, carry high prior probability of criticality, and therefore have
+low surprisal.
+
+The surprise score $Z$ (Eq.~\ref{eq:z}) is a continuous proxy for
+$s(\mathbf{x})$ weighted by outcome severity. The $-\lambda_2 \cdot \normSP$
+term penalizes high-potential scenarios because high $\SP$ implies high
+$P(\text{critical} \mid \SP)$ and therefore low surprisal; the
+$\lambda_1 \cdot \normEvac$ term conditions on outcome severity, ensuring
+that only scenarios with both unexpected inputs \emph{and} severe outcomes
+receive high $Z$. Entropy, by contrast, measures distributional uniformity
+and is maximized by methods that cover the full scenario space evenly;
+surprisal is a property of individual events, making it the appropriate
+concept for targeting specific low-prior-probability critical scenarios
+rather than maximizing coverage.
 
 % -----------------------------------------------------------
 \subsection{Z-PRIM: Surprise-Driven Scenario Discovery}
