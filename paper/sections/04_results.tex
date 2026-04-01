@@ -443,6 +443,48 @@ for larger feature spaces (e.g., the full 1,876-segment network), does
 not contribute marginally when the frequency filter already reduces the
 feature set to a tractable size.
 
+\textbf{Feature selection on the full Evac-1 dataset.}
+To demonstrate the chi2 step under conditions where it genuinely filters,
+we apply the same four ablation conditions to the full Evac-1 dataset
+(8,064 scenarios, 4,032 critical, 50.0\%). The broader sampling activates
+2,260 segments above the frequency threshold---eleven times more than the
+conv datasets---so chi2 reduces the feature space from 2,260 to 200
+(a 91\% reduction). Table~\ref{tab:ablation_full} reports the results.
+
+\begin{table}[!t]
+\renewcommand{\arraystretch}{1.2}
+\caption{Ablation on Full Evac-1 Dataset (8,064 Scenarios, 2,260 Features)}
+\label{tab:ablation_full}
+\centering
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Condition & Features & Bias & Lo-Pot & Hi-Pot \\
+\midrule
+A1: PRIM (baseline)         & 200 / 2260 & 1.43$\times$ & 0.058 & 0.083 \\
+A2: PRIM + SP metric        & 200 / 2260 & 0.39$\times$ & 0.982 & 0.387 \\
+A3: Z-PRIM (no feat.\ sel.) & 2260 / 2260 & 1.00$\times$ & 1.000 & 1.000 \\
+A4: Z-PRIM (full)           & 200 / 2260 & \textbf{0.26}$\times$ & 0.892 & 0.234 \\
+\bottomrule
+\multicolumn{5}{l}{\footnotesize A3 step\,=\,0: Z-PRIM degenerates without chi2 on large feature spaces.}
+\end{tabular}
+\end{table}
+
+The A3 result is decisive: without chi2, Z-PRIM selects peeling step~0
+(the unpeeled dataset) and returns all 8,064 scenarios with a neutral
+bias of 1.00$\times$. The 2,260-feature space is too large for the
+greedy peeling algorithm to find a meaningful direction---every candidate
+peel is noise-dominated and none improves mean($Z$) sufficiently to
+advance. Condition A4, with chi2 reducing the space to the 200 segments
+most associated with $z_\text{high}$, recovers a bias of 0.26$\times$
+with 89\% low-potential recall. The chi2 step is therefore not merely
+a computational convenience for large feature spaces---it is a
+\emph{necessary precondition} for Z-PRIM to function when the number
+of active features substantially exceeds the peeling algorithm's
+tractable range. For the four primary conv datasets, the frequency
+filter alone achieves this reduction; for larger or more broadly
+sampled networks, chi2 provides the additional filtering that makes
+Z-PRIM operable.
+
 % -----------------------------------------------------------
 \subsection{Cross-Tool Spatial Validation}
 \label{sec:results:spatial}

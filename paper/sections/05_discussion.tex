@@ -220,3 +220,23 @@ The 8,000 simulation runs used in this study required approximately
 simulator. While this is manageable with modern computational resources,
 applying the framework to higher-fidelity models or larger networks
 may require surrogate-assisted sampling strategies to remain tractable.
+
+\textbf{Binary independent segment representation.}
+Scenarios are encoded as a binary vector over individual road segments
+(blocked~=~1, open~=~0), and the chi2 feature selection and PRIM peeling
+treat each segment as an independent axis. In practice, road segments are
+spatially dependent: they form a connected network in which the criticality
+of blocking a given segment is determined not by its individual capacity
+alone but by whether alternative routes exist nearby. Blocking three
+consecutive segments on the same road eliminates an entire route; blocking
+three isolated segments on different roads forces only local detours. PRIM's
+axis-aligned box formulation cannot express this distinction directly.
+The frequency filter and chi2 selection partially recover spatial structure
+by elevating segments that co-occur on the same named road, but this is an
+indirect effect of the sampling design rather than an explicit encoding of
+network topology. Spatially-informed feature representations---aggregating
+to named-road blockage fractions, computing network flow capacity between
+origin zones and safe zones, or using min-cut degradation metrics---would
+allow PRIM to discover scenario characterizations expressed in terms of
+route-level or corridor-level conditions, which are both more interpretable
+for emergency planners and more faithful to the underlying network structure.

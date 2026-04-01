@@ -61,7 +61,7 @@ planners can use to design contingencies---while steering discovery
 into the part of the scenario space that would otherwise remain a
 blind spot.
 
-Future work will pursue three extensions. First, a sensitivity
+Future work will pursue four extensions. First, a sensitivity
 analysis of the potential function definition $P(i)$ will quantify
 how much the discovered scenarios change under alternative
 capacity formulations, establishing the robustness of the framework
@@ -72,4 +72,16 @@ sampling strategies will be explored to reduce the computational
 cost of the LHS scenario generation step, making the framework
 accessible for higher-fidelity models and larger infrastructure
 networks where each simulation run is substantially more expensive
-than in the current case study.
+than in the current case study. Fourth, spatially-aware feature
+construction will be investigated as a replacement for the current
+binary independent segment representation. Aggregating segments to
+named-road blockage fractions, computing network flow capacity between
+origin zones and safe zones, or deriving min-cut degradation metrics
+would encode road network topology directly into the feature space,
+enabling Z-PRIM to discover boxes expressed as route-level or
+corridor-level conditions rather than collections of individual segment
+constraints. This is expected to improve both the interpretability of
+discovered scenario characterizations and Z-PRIM's recall in the
+low-potential region, where surprising failures arise from
+spatially distributed multi-segment interactions that axis-aligned
+boxes over independent binary features can only approximate.
