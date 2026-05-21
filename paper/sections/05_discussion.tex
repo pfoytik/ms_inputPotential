@@ -9,7 +9,7 @@
 % -----------------------------------------------------------
 
 The bias observed in standard PRIM, CART, and RF is not a flaw in
-those algorithms---it is a direct consequence of the structure of
+those algorithms; it is a direct consequence of the structure of
 the critical scenario space. As shown in Table~\ref{tab:sp_dist},
 the number of critical scenarios increases monotonically across SP
 quintiles in every dataset. Any method that maximizes critical scenario
@@ -24,8 +24,8 @@ The problem arises not from what these methods find but from what they
 systematically \emph{miss}. Low-SP critical scenarios exist in every
 dataset (Table~\ref{tab:sp_dist}, Bin~1: 87--252 scenarios depending
 on dataset), but they represent the minority of the critical class.
-Standard methods discover them only incidentally---as a by-product of
-broad coverage---rather than as a targeted objective. On the C2-F
+Standard methods discover them only incidentally, as a by-product of
+broad coverage, rather than as a targeted objective. On the C2-F
 dataset, where targeted sampling concentrates critical scenarios even
 more heavily in high-SP bins, standard PRIM's density objective drives
 Bin~1 recall down to 5.8\% while achieving 62.9\% recall in Bins~4--5.
@@ -36,8 +36,8 @@ critical density with mean surprise score~$\overline{Z}$.
 Because $Z$ penalizes high scenario potential~\eqref{eq:z}, each
 peeling step actively removes the high-SP scenarios that a
 density-maximizing method would retain. The result is not that Z-PRIM
-finds more low-SP critical scenarios in absolute terms---its recall of
-6--13\% is far below baseline recall of 51--100\%---but that it finds
+finds more low-SP critical scenarios in absolute terms (its recall of
+6--13\% is far below baseline recall of 51--100\%) but that it finds
 them \emph{preferentially} and \emph{interpretably}, with explicit
 input-space boundaries that characterize where in the scenario space
 the surprising failures are concentrated.
@@ -83,7 +83,7 @@ how large a simulation study is conducted.
 Low-potential critical scenarios represent a class of failures that
 infrastructure operators are least likely to anticipate and plan for.
 By definition, they arise from the degradation of minor, low-capacity
-elements---the components that analysts are unlikely to prioritize for
+elements, the components that analysts are unlikely to prioritize for
 individual testing. In the evacuation context, this corresponds to
 combinations of degradations on minor connector roads that, individually,
 would not be expected to meaningfully affect system-wide clearance time.
@@ -111,8 +111,8 @@ that stress-testing programs based on individual or high-importance
 component failures will miss.
 
 The interpretability of Z-PRIM's output is essential to this operational
-value. A discovered box with explicit segment speed bounds---``Lower
-Colfax Rd.\ between 40 and 55~mph, McCourtney Rd.\ below 35~mph''---is
+value. A discovered box with explicit segment speed bounds, ``Lower
+Colfax Rd.\ between 40 and 55~mph, McCourtney Rd.\ below 35~mph'', is
 directly actionable for an emergency planner: it specifies the precise
 input conditions under which the surprising failure occurs and therefore
 the monitoring thresholds or pre-positioned resources that could prevent
@@ -140,7 +140,7 @@ optimal power flow solver, $\tau$ a load shedding threshold or blackout
 extent, and $P(i)$ the rated capacity or betweenness centrality of each
 transmission line or bus. The framework would then discover combinations
 of line outages that produce cascading failures despite no individual
-line exceeding a traditional $N-1$ or $N-2$ security criterion---the
+line exceeding a traditional $N-1$ or $N-2$ security criterion, the
 exact failure type that post-event analyses of major blackouts
 consistently identify as the proximate mechanism~\cite{xu2024}.
 
@@ -149,7 +149,7 @@ network flow under disrupted arc capacities, $\tau$ a service-level
 threshold, and $P(i)$ the throughput or demand-weighted importance of
 each distribution link. Low-SP critical scenarios would correspond to
 the simultaneous disruption of several individually non-critical
-distribution nodes---a pattern observed in pandemic-era supply
+distribution nodes, a pattern observed in pandemic-era supply
 disruptions that single-source resilience metrics failed to predict.
 
 For \textbf{cyber-physical systems}, $M$ might be a network simulation
@@ -164,7 +164,7 @@ the highest-CVSS individual vulnerabilities.
 In each domain, the potential function encodes the domain expert's
 prior belief about which elements are ``obviously important.''
 Z-PRIM uses this belief not to focus discovery on the obvious
-elements but to steer it \emph{away} from them---toward the scenarios
+elements but to steer it \emph{away} from them, toward the scenarios
 whose criticality would genuinely surprise the expert. The
 framework is thus a systematic mechanism for challenging prior beliefs
 about CI risk, which is arguably the most important function a
@@ -189,8 +189,8 @@ across a broader range of hazard signatures requires further validation.
 \textbf{Definition of element potential.}
 We adopted $P(i) = \text{lanes}_i \times \text{speed}_i$ on the basis
 of traffic flow theory and consistency with the companion conference
-paper. Alternative formulations---volume-weighted, betweenness-weighted,
-or destination-accessibility-weighted---would produce different SP
+paper. Alternative formulations, volume-weighted, betweenness-weighted,
+or destination-accessibility-weighted, would produce different SP
 rankings and potentially different discovered scenario sets. A
 sensitivity analysis of Z-PRIM outputs across potential function
 definitions is a natural extension of this work.
@@ -200,8 +200,8 @@ The 6--13\% recall range means that Z-PRIM characterizes a small
 fraction of the total low-SP critical scenario space. Low-potential
 critical scenarios arise from diffuse, multi-element interactions
 that are inherently difficult to enclose in a single axis-aligned
-box. The diffuseness is itself a property of the failure mode---these
-scenarios do not cluster tightly in input space---but it means that the
+box. The diffuseness is itself a property of the failure mode, these
+scenarios do not cluster tightly in input space, but it means that the
 Z-PRIM box should be interpreted as a \emph{representative example}
 of the low-SP critical region rather than a complete characterization
 of it.
@@ -234,9 +234,9 @@ axis-aligned box formulation cannot express this distinction directly.
 The frequency filter and chi2 selection partially recover spatial structure
 by elevating segments that co-occur on the same named road, but this is an
 indirect effect of the sampling design rather than an explicit encoding of
-network topology. Spatially-informed feature representations---aggregating
+network topology. Spatially-informed feature representations, aggregating
 to named-road blockage fractions, computing network flow capacity between
-origin zones and safe zones, or using min-cut degradation metrics---would
+origin zones and safe zones, or using min-cut degradation metrics, would
 allow PRIM to discover scenario characterizations expressed in terms of
 route-level or corridor-level conditions, which are both more interpretable
 for emergency planners and more faithful to the underlying network structure.

@@ -8,9 +8,9 @@
 \label{sec:background:sim}
 % -----------------------------------------------------------
 
-Simulation models of CI systems---evacuation traffic simulators,
+Simulation models of CI systems (evacuation traffic simulators,
 power grid contingency analysis tools, logistics network solvers,
-and cyber-physical emulators---have become central to resilience
+and cyber-physical emulators) have become central to resilience
 assessment~\cite{riedmaier2021}. Their value lies in the ability
 to evaluate system behavior under degraded conditions that cannot be
 tested directly: road networks under wildfire blockages, power grids
@@ -25,7 +25,7 @@ segments, a power grid with hundreds of transmission lines, or a
 logistics network with thousands of distribution arcs presents an
 input space in which exhaustive scenario enumeration is computationally
 infeasible. The number of possible combinations grows exponentially
-with the number of components, and simulation runs are expensive---five
+with the number of components, and simulation runs are expensive, five
 to thirty minutes each for the evacuation models used in this study.
 Intelligent sampling strategies are therefore essential. Latin Hypercube
 Sampling (LHS)~\cite{mckay1979} is widely used to cover high-dimensional
@@ -50,14 +50,14 @@ PRIM was introduced by Friedman and Fisher~\cite{friedman1999} as a
 high-dimensional data. Starting from the full dataset, it iteratively
 peels a small fraction $\alpha$ from one boundary of one dimension,
 retaining at each step the peel that most improves an objective
-function---originally the mean response within the remaining box.
+function, originally the mean response within the remaining box.
 The patience of the approach (small $\alpha$, many iterations) allows
 it to navigate complex, non-axis-aligned critical regions that greedy
 methods would miss by committing too early to a dominant split.
 
 Lempert et al.~\cite{lempert2006} adapted PRIM for policy analysis
 under deep uncertainty, using it to identify the scenarios under which
-a proposed policy fails---framing it as a tool for exploring
+a proposed policy fails, framing it as a tool for exploring
 \emph{scenario space} rather than fitting a regression surface.
 Kwakkel and Pruyt~\cite{kwakkel2013ema} extended this application to
 exploratory modeling, demonstrating PRIM's utility for identifying
@@ -69,7 +69,7 @@ water resources~\cite{bonham2024}, and energy systems
 research~\cite{student2020}.
 
 The standard PRIM objective is the proportion of box members that are
-critical---equivalently, box density. This objective is efficient for
+critical, equivalently, box density. This objective is efficient for
 finding the dominant critical region but provides no mechanism for
 distinguishing scenarios by the nature of their inputs. A box containing
 scenarios caused by major highway failures and one caused by minor
@@ -82,7 +82,7 @@ CART~\cite{breiman1984} builds a binary decision tree by recursively
 partitioning the input space to maximize class purity at each split.
 Unlike PRIM's patient peeling, CART commits to a single best split at
 each node, making it susceptible to early lock-in on the most
-discriminative features---typically those associated with the dominant
+discriminative features, typically those associated with the dominant
 critical class. With a depth limit of five, CART produces compact,
 interpretable rules but may fail to recover multi-dimensional
 interactions that only become apparent after several small splits
@@ -92,9 +92,9 @@ CART has been applied to scenario analysis in autonomous vehicle
 testing~\cite{mullins2017}, flood inundation modeling~\cite{mauro2022},
 and CI failure classification~\cite{breiman1984}. In each setting,
 its speed and interpretability are advantages, but its greedy
-partitioning strategy means that low-potential critical scenarios---
+partitioning strategy means that low-potential critical scenarios, 
 whose defining characteristics emerge from combinations of minor
-features---are systematically deprioritized in favor of the splits
+features, are systematically deprioritized in favor of the splits
 that immediately maximize purity.
 
 \subsubsection{Random Forest}
@@ -117,7 +117,7 @@ An importance score cannot directly tell a practitioner: ``scenarios
 in which segments $A$, $B$, and $C$ are all degraded below these
 thresholds are critical.'' Furthermore, importance scores are dominated
 by high-potential features because those are the inputs most strongly
-correlated with criticality across the full dataset---creating the same
+correlated with criticality across the full dataset, creating the same
 implicit bias toward expected failures that affects density-based methods.
 
 \subsubsection{Common Limitation}
@@ -138,7 +138,7 @@ introduces the machinery to make and exploit this distinction.
 % -----------------------------------------------------------
 
 Exploratory Modeling and Analysis (EMA) is a paradigm for studying
-complex systems under deep uncertainty---situations where the model
+complex systems under deep uncertainty, situations where the model
 structure, parameters, or operating environment are themselves
 uncertain~\cite{kwakkel2013ema}. Rather than calibrating a single
 best-estimate model, EMA exercises an ensemble of plausible models
@@ -149,8 +149,8 @@ different outcomes occur~\cite{lempert2006}.
 Scenario discovery within EMA serves the specific function of
 translating the high-dimensional simulation output into interpretable
 scenarios that policymakers or operators can reason about. The
-goal is not prediction accuracy---the scenarios are by definition
-hypothetical---but \emph{comprehensiveness}: ensuring that the
+goal is not prediction accuracy (the scenarios are by definition
+hypothetical) but \emph{comprehensiveness}: ensuring that the
 discovered scenarios represent the full range of ways the system
 can fail, not just the most common or most severe~\cite{bankes1993}.
 This emphasis on representativeness is closely aligned with the
@@ -171,9 +171,9 @@ databases regardless of how they were originally sampled.
 
 The CI resilience literature has long recognized that the most damaging
 failures are often not the most obvious ones. The concept of
-\emph{hidden vulnerabilities}---failure modes that are outside the
+\emph{hidden vulnerabilities}, failure modes that are outside the
 design basis of the system and therefore absent from standard
-risk registers---has been documented in power grid
+risk registers, has been documented in power grid
 analysis~\cite{jaskolka2020}, transportation network
 resilience~\cite{pel2012}, and industrial
 process safety~\cite{oberkampf2002}. Quantitative

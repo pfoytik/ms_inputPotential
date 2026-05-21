@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2026.3.2)  30 MAR 2026 14:02
+This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2026.3.2)  21 MAY 2026 16:06
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -492,112 +492,101 @@ nario dis-cov-ery,
  []
 
 (./sections/01_introduction.tex
-Underfull \hbox (badness 1603) in paragraph at lines 6--21
-[]\OT1/ptm/m/n/10 Critical in-fras-truc-ture systems---transportation net-works
-,
+Underfull \hbox (badness 1412) in paragraph at lines 6--21
+[]\OT1/ptm/m/n/10 Critical in-fras-truc-ture sys-tems (trans-porta-tion net-wor
+ks,
  []
 
 [1{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}
 
 
 ]
-Underfull \hbox (badness 2781) in paragraph at lines 137--145
+Underfull \hbox (badness 2781) in paragraph at lines 151--159
 \OT1/ptm/m/n/10 y-sis and Jensen-Shannon di-ver-gence mea-sure-ments
  []
 
-) (./sections/02_background.tex [2]
-Underfull \hbox (badness 1515) in paragraph at lines 140--148
-\OT1/ptm/m/n/10 for study-ing com-plex sys-tems un-der deep uncertainty---
- []
+) (./sections/02_background.tex [2] [3]) (./sections/03_methods.tex [4]
+[5]
+<figures/eq_connection_2panel.png, id=363, 518.8986pt x 238.491pt>
+File: figures/eq_connection_2panel.png Graphic file (type png)
+<use figures/eq_connection_2panel.png>
+Package pdftex.def Info: figures/eq_connection_2panel.png  used on input line 2
+16.
+(pdftex.def)             Requested size: 516.0pt x 237.16577pt.
 
-[3]) (./sections/03_methods.tex [4]
-Underfull \hbox (badness 10000) in paragraph at lines 207--209
+Underfull \hbox (badness 10000) in paragraph at lines 251--253
  \OT1/ptm/m/it/10 2) Z-PRIM Mod-i-fi-ca-tion: [][][] \OT1/ptm/m/n/10 Z-PRIM re-
 places PRIM's
  []
 
-[5]
-Underfull \hbox (badness 10000) in paragraph at lines 279--286
+
+Underfull \hbox (badness 10000) in paragraph at lines 323--330
 \OT1/ptm/m/n/10 where $[]\OT1/cmr/m/n/10 ([]\OML/cmm/m/it/10 k\OT1/cmr/m/n/10 )
  = \OMS/cmsy/m/n/10 j[] \ [] \
  []
 
 
-Underfull \hbox (badness 3623) in paragraph at lines 279--286
+Underfull \hbox (badness 3623) in paragraph at lines 323--330
 \OT1/ptm/m/n/10 the method re-cov-ers pro-por-tion-ally more high-potential
  []
 
-) (./sections/04_results.tex
-<figures/study_area_map.png, id=371, 519.98265pt x 592.25266pt>
+) (./sections/04_results.tex [6]
+<figures/study_area_map.png, id=386, 519.98265pt x 592.25266pt>
 File: figures/study_area_map.png Graphic file (type png)
 <use figures/study_area_map.png>
 Package pdftex.def Info: figures/study_area_map.png  used on input line 46.
 (pdftex.def)             Requested size: 252.0pt x 287.0253pt.
- [6]
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [7 <./figures/study_area_map.png>] [8] [9]
-<figures/fleet_conv2_method_heatmaps.png, id=424, 1148.6112pt x 925.5378pt>
+ [7 <./figures/eq_connection_2panel.png>]
+[8 <./figures/study_area_map.png>] [9]
+<figures/fleet_conv2_method_heatmaps.png, id=431, 1148.6112pt x 925.5378pt>
 File: figures/fleet_conv2_method_heatmaps.png Graphic file (type png)
 <use figures/fleet_conv2_method_heatmaps.png>
 Package pdftex.def Info: figures/fleet_conv2_method_heatmaps.png  used on input
  line 543.
 (pdftex.def)             Requested size: 516.0pt x 415.79616pt.
-) (./sections/05_discussion.tex [10]
+ [10]) (./sections/05_discussion.tex
+[11]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [11 <./figures/fleet_conv2_method_heatmaps.png>] [12]) (./sections/06_conclusi
+ [12 <./figures/fleet_conv2_method_heatmaps.png>] [13]) (./sections/06_conclusi
 on.tex
-Underfull \hbox (badness 1484) in paragraph at lines 6--18
-\OT1/ptm/m/n/10 truc-ture fail-ure sce-nar-ios ef-fi-ciently, but they find the
-m
- []
-
-[13]) (./main.bbl
-
-Package balance Warning: You have called \balance in second column
-(balance)                Columns might not be balanced.
-
-[14])
-Overfull \vbox (1.73193pt too high) has occurred while \output is active []
-
-
-[15] (./main.aux)
+[14]) (./main.bbl) [15] (./main.aux)
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: 169944FC7504ABFD50810497E1E496B9;10393.
+(rerunfilecheck)             Checksum: BBBCB0014E976CC8BE5872563B9B1FBE;10512.
  ) 
 Here is how much of TeX's memory you used:
- 11304 strings out of 480171
- 177441 string characters out of 5894490
- 498110 words of memory out of 5000000
- 28942 multiletter control sequences out of 15000+600000
- 513806 words of font info for 114 fonts, out of 8000000 for 9000
+ 11314 strings out of 480171
+ 177728 string characters out of 5894490
+ 504073 words of memory out of 5000000
+ 28950 multiletter control sequences out of 15000+600000
+ 514313 words of font info for 115 fonts, out of 8000000 for 9000
  59 hyphenation exceptions out of 8191
- 60i,12n,63p,624b,475s stack positions out of 5000i,500n,10000p,200000b,80000s
+ 60i,12n,63p,1385b,332s stack positions out of 5000i,500n,10000p,200000b,80000s
 {/usr/share/texlive/texmf-dist/fonts/enc/dvips/base/8r.enc}</usr/share/texliv
 e/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/share/texlive/texm
 f-dist/fonts/type1/public/amsfonts/cm/cmbx7.pfb></usr/share/texlive/texmf-dist/
-fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texmf-dist/fonts/
-type1/public/amsfonts/cmextra/cmex8.pfb></usr/share/texlive/texmf-dist/fonts/ty
-pe1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/pu
-blic/amsfonts/cm/cmmi7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/am
-sfonts/cm/cmmi8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/
-cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6
-.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></u
-sr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share
-/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texli
-ve/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy5.pfb></usr/share/texlive/texm
-f-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/share/texlive/texmf-dist/
-fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/share/texlive/texmf-dist/fonts/t
-ype1/public/amsfonts/cm/cmsy9.pfb></usr/share/texlive/texmf-dist/fonts/type1/pu
-blic/amsfonts/symbols/msbm10.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw
-/times/utmb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmbi8a.
-pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr/share
-/texlive/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (15 pages, 6401882 bytes).
+fonts/type1/public/amsfonts/cm/cmbx8.pfb></usr/share/texlive/texmf-dist/fonts/t
+ype1/public/amsfonts/cm/cmex10.pfb></usr/share/texlive/texmf-dist/fonts/type1/p
+ublic/amsfonts/cmextra/cmex8.pfb></usr/share/texlive/texmf-dist/fonts/type1/pub
+lic/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/am
+sfonts/cm/cmmi7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/
+cm/cmmi8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr1
+0.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr6.pfb></
+usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr7.pfb></usr/shar
+e/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/share/texliv
+e/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texm
+f-dist/fonts/type1/public/amsfonts/cm/cmsy5.pfb></usr/share/texlive/texmf-dist/
+fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/share/texlive/texmf-dist/fonts/t
+ype1/public/amsfonts/cm/cmsy8.pfb></usr/share/texlive/texmf-dist/fonts/type1/pu
+blic/amsfonts/cm/cmsy9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/am
+sfonts/symbols/msbm10.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/
+utmb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmbi8a.pfb></u
+sr/share/texlive/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr/share/texliv
+e/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
+Output written on main.pdf (15 pages, 6592999 bytes).
 PDF statistics:
- 585 PDF objects out of 1000 (max. 8388607)
- 516 compressed objects within 6 object streams
- 130 named destinations out of 1000 (max. 500000)
- 467 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 598 PDF objects out of 1000 (max. 8388607)
+ 524 compressed objects within 6 object streams
+ 131 named destinations out of 1000 (max. 500000)
+ 472 words of extra memory for PDF output out of 10000 (max. 10000000)
 

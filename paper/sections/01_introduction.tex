@@ -3,8 +3,8 @@
 \label{sec:intro}
 % ============================================================
 
-Critical infrastructure systems---transportation networks, power grids,
-water distribution systems, supply chains---are designed to withstand
+Critical infrastructure systems (transportation networks, power grids,
+water distribution systems, supply chains) are designed to withstand
 the failure modes that engineers anticipate. Yet a disproportionate
 share of catastrophic CI failures are caused not by the obvious, high-capacity
 component failures that dominate stress-testing programs, but by unexpected
@@ -16,16 +16,22 @@ disruptions materialized through simultaneous failures at individually
 non-critical distribution nodes, each falling well below the capacity
 threshold that any single-component risk model would flag~\cite{oberkampf2002}.
 In wildfire evacuations, post-event analyses have identified critical
-bottlenecks on minor connector roads---not the primary arterials that
-planners monitor---as the proximate cause of evacuation delays~\cite{murray-tuite2013}.
+bottlenecks on minor connector roads, not the primary arterials that
+planners monitor, as the proximate cause of evacuation delays~\cite{murray-tuite2013}.
 
-The common thread across these failures is \emph{surprise}: the system
-failed in a way that the responsible operators would not have anticipated
-from standard risk analysis. The components involved were not individually
-significant; their criticality was emergent. Identifying these scenarios
-in advance, before a real event, is one of the most valuable functions
-that simulation-based stress testing can serve---and one for which
-current methodology is poorly equipped.
+The common thread across these failures is not the magnitude of the
+degradations involved but their composition: each event was driven
+primarily by components that no individual risk metric would flag as
+critical. What was missing in each case was a principled measure of
+how much of the system's total infrastructure capacity a failure scenario
+engages. Without that measure, stress-testing programs have no mechanism
+to distinguish \emph{expected} failures, dominated by high-capacity
+components that analysts already monitor, from \emph{surprising} ones,
+where critical outcomes emerge from combinations of individually minor
+degradations. Identifying surprising failures in advance, before a real
+event, is one of the most valuable functions that simulation-based stress
+testing can serve, and one for which current methodology is poorly
+equipped.
 
 \subsection{Simulation-Based Stress Testing and Its Limitations}
 
@@ -55,23 +61,31 @@ The limitation is that by optimizing for critical scenario
 the infrastructure elements that appear most often in critical scenarios.
 Because high-capacity elements degrade the system more when they fail,
 they naturally dominate the critical class. A density-maximizing method
-discovers the expected failures efficiently and comprehensively---but it
+discovers the expected failures efficiently and comprehensively, but it
 discovers the surprising failures, if at all, only as an incidental
 by-product of broad coverage. In practice, systematic gaps remain in
 the low-capacity corner of the scenario space, precisely where the
-surprising, emergent failures occur.
+surprising, emergent failures occur. The underlying cause is structural:
+existing methods optimize for criticality after the fact but have no
+mechanism for measuring how much of the system's total capacity each
+scenario engages. That missing measure is what enables the distinction
+between expected and surprising failures.
 
-\subsection{Scenario Potential and Surprise-Driven Discovery}
+\subsection{Scenario Potential: Measuring the Expected--Surprising Failure Spectrum}
 
-This paper addresses the gap by introducing \emph{scenario potential}
-(SP)---a capacity-weighted measure of how much of a CI system's
-infrastructure capacity is affected by a given scenario. A scenario
-with high SP degrades primarily high-capacity components: it is the
-scenario an analyst expects to be critical. A scenario with low SP
-achieves a critical outcome through degradations to low-capacity
-components only: it is the scenario that would \emph{surprise} that
-analyst. Formalizing this distinction enables a targeted search for
-the surprising subset of the critical scenario space.
+This paper introduces \emph{scenario potential} (SP), a capacity-weighted
+measure of how much of a CI system's total infrastructure capacity a
+scenario's degradations engage, to fill this measurement gap directly.
+A scenario with high SP degrades primarily high-capacity components: it
+is the scenario an analyst expects to be critical. A scenario with low
+SP achieves a critical outcome through degradations to low-capacity
+components only: it is the scenario whose criticality would genuinely
+\emph{surprise} that analyst, because the components involved fall well
+below any threshold an individual risk model would monitor. SP is the
+paper's primary methodological contribution; surprise is what it
+reveals. Formalizing SP enables a targeted search for the low-SP
+subset of the critical scenario space that standard methods
+systematically leave behind.
 
 Building on this metric, we develop \textbf{Z-PRIM}: a variant of the
 Patient Rule Induction Method that replaces the standard criticality-density
@@ -80,8 +94,8 @@ high outcome severity and low scenario potential. Where standard PRIM
 is drawn toward the dense high-SP critical cluster, Z-PRIM peels
 actively away from it, terminating in a region that concentrates
 low-SP, high-severity scenarios. The output is an interpretable
-axis-aligned box in input space---the same format as standard
-PRIM---specifying exactly which component degradation conditions define
+axis-aligned box in input space, the same format as standard
+PRIM, specifying exactly which component degradation conditions define
 the surprising failure mode.
 
 A companion conference paper introduced the Z-PRIM concept and
@@ -132,7 +146,7 @@ two simulation tools (Evac-1 and Fleet) and two sampling strategies
 (broad and targeted Latin Hypercube). Results show that standard methods
 exhibit bias ratios of 0.94--2.92$\times$ depending on dataset, while
 Z-PRIM achieves bias ratios of 0.00--0.12$\times$ on three of four
-datasets---a consistent, directional reversal with both simulators.
+datasets, a consistent, directional reversal with both simulators.
 
 \item \textbf{Cross-tool spatial validation.}
 Segment-frequency analysis and Jensen-Shannon divergence measurements

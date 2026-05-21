@@ -16,7 +16,7 @@ each component for a road network evacuation model.
 Let $\mathcal{I} = \{1, 2, \ldots, m\}$ denote the set of $m$ infrastructure
 elements (e.g., road segments, power lines, network links). A \emph{scenario}
 $\mathbf{x} \in \mathcal{X} \subseteq \mathbb{R}^m$ specifies the operating
-condition of each element---its speed limit, load, or capacity relative to
+condition of each element, its speed limit, load, or capacity relative to
 a nominal baseline. A simulation model $M: \mathcal{X} \to \mathbb{R}$
 maps each scenario to a scalar outcome $y = M(\mathbf{x})$ measuring system
 performance (e.g., evacuation clearance time, network latency, or service
@@ -49,7 +49,7 @@ non-obvious elements that would typically be overlooked in planning.
 % -----------------------------------------------------------
 
 To distinguish expected from surprising scenarios, we introduce
-\emph{scenario potential}---a capacity-weighted measure of how much of the
+\emph{scenario potential}, a capacity-weighted measure of how much of the
 system's total infrastructure capacity is affected by a given scenario.
 
 \subsubsection{Element Potential}
@@ -85,10 +85,10 @@ that are degraded (blocked or reduced) under scenario $\mathbf{x}$. The
 \end{equation}
 %
 so that $\SP(\mathbf{x}) \in [0, 1]$. A scenario with $\SP \approx 1$
-degrades nearly all of the system's high-capacity infrastructure---an
+degrades nearly all of the system's high-capacity infrastructure, an
 expected, easily anticipated failure. A scenario with $\SP \approx 0$
 achieves a critical outcome through degradations to low-capacity elements
-only---a \emph{surprising} failure that standard discovery methods tend to miss
+only, a \emph{surprising} failure that standard discovery methods tend to miss
 (Section~\ref{sec:methods:surprise}).
 
 % -----------------------------------------------------------
@@ -126,7 +126,7 @@ biasing the score toward low-$\SP$ discovery.
 
 Min-max normalization of both dimensions is essential. In the road network
 case study, raw $T_{90}$ spans approximately seven hours while raw $\SP$
-spans approximately $3 \times 10^{-3}$---a scale ratio of roughly 2,000:1.
+spans approximately $3 \times 10^{-3}$, a scale ratio of roughly 2,000:1.
 Without normalization, scenario potential contributes less than 0.1\% of
 $Z$'s variance, rendering the surprise dimension effectively invisible. After
 normalization, both dimensions contribute comparably to score variation.
@@ -185,6 +185,50 @@ and is maximized by methods that cover the full scenario space evenly;
 surprisal is a property of individual events, making it the appropriate
 concept for targeting specific low-prior-probability critical scenarios
 rather than maximizing coverage.
+
+The preference for $Z$~\eqref{eq:z} over direct computation of
+$s(\mathbf{x})$~\eqref{eq:surprisal} rests on two empirical properties
+verified across all four datasets evaluated in Section~\ref{sec:results}.
+First, $P(\text{critical} \mid \SP)$ is empirically monotone increasing
+in $\SP$: the fraction of critical outcomes rises consistently from
+the lowest to the highest SP quintile in every dataset. Because
+$s(\mathbf{x})$ is a strictly decreasing function of
+$P(\text{critical} \mid \SP(\mathbf{x}))$, and $\normSP(\mathbf{x})$
+is a linear (hence monotone increasing) function of $\SP(\mathbf{x})$,
+the two quantities $s(\mathbf{x})$ and $-\normSP(\mathbf{x})$ are
+\emph{rank-equivalent}, they order scenarios identically by
+unexpectedness (Spearman $\rho = 0.98$ between $s(\mathbf{x})$ and
+$-\normSP(\mathbf{x})$ per dataset). The $-\lambda_2 \cdot \normSP$
+term in $Z$ therefore captures the surprisal dimension without requiring
+empirical estimation of $P(\text{critical} \mid \SP)$ from finite samples,
+which would introduce binning artifacts and estimation variance.
+Second, surprisal alone is insufficient for discovery targeting: two
+scenarios with identical $\SP$ can differ substantially in outcome
+severity, one barely exceeding $\tau$, another producing a catastrophic
+clearance time. The $\lambda_1 \cdot \normEvac$ term conditions on
+outcome severity, ensuring that the discovered box concentrates scenarios
+that are both unexpected \emph{and} operationally significant. Together,
+the two terms identify the quadrant that emergency planners most need to
+characterize: low-capacity degradations that produce severe outcomes.
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/eq_connection_2panel.png}
+  \caption{Empirical validation of the information-theoretic grounding for
+    $Z$~\eqref{eq:z}. (a)~$P(\text{critical} \mid \text{SP quintile})$
+    rises monotonically from Q1 (low SP) to Q5 (high SP) across all four
+    datasets, confirming that $s(\mathbf{x}) = -\log P(\text{critical}
+    \mid \SP(\mathbf{x}))$ and $-\normSP(\mathbf{x})$ are rank-equivalent
+    measures of unexpectedness (Spearman $\rho = 0.98$ per dataset). (b)~Among
+    critical scenarios, $Z$ correlates with $s(\mathbf{x})$
+    (Spearman $\rho = 0.49$) but exhibits substantial vertical spread at each
+    $s(\mathbf{x})$ level, coloured by outcome severity $\widetilde{y}$. The
+    spread demonstrates that $Z$ captures a severity dimension that surprisal
+    alone does not provide: two critical scenarios with identical $\SP$, and
+    therefore identical $s(\mathbf{x})$, receive very different $Z$ values
+    depending on how far their outcome exceeds the criticality threshold.}
+  \label{fig:eq_connection}
+\end{figure*}
 
 % -----------------------------------------------------------
 \subsection{Z-PRIM: Surprise-Driven Scenario Discovery}

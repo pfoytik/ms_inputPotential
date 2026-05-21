@@ -17,7 +17,7 @@ and cross-tool evaluation of the proposed method.
 \subsubsection{Study Area}
 
 Grass Valley is a community of approximately 23,700 residents in
-Nevada County, California, situated in the Sierra Nevada foothills---one
+Nevada County, California, situated in the Sierra Nevada foothills, one
 of the highest wildfire-risk regions in the United States. The
 evacuation scenario modeled is a southbound departure ahead of an
 advancing fire front, with four designated safe zones south of the
@@ -27,7 +27,7 @@ evacuation boundary. The road network in the models contains
 connectors (25~mph). The network includes natural bottlenecks at
 narrow canyon crossings and bridges.
 
-The primary evacuation outcome is $T_{90}$---the time (hours) from
+The primary evacuation outcome is $T_{90}$, the time (hours) from
 evacuation start until 90\% of the approximately 11,850 evacuating
 vehicles have reached a safe zone. This metric follows standard practice
 in evacuation planning~\cite{murray-tuite2013} and is robust to
@@ -35,8 +35,8 @@ isolated stragglers that can inflate $T_{100}$.
 
 Fig.~\ref{fig:study_area} shows the road network. CA-49 (orange) is the
 primary north-south artery and the highest-capacity route in the network.
-The eastern corridor (blue)---Colfax Highway, Lower Colfax Road,
-McCourtney Road, and Rattlesnake Road---consists of two-lane connectors
+The eastern corridor (blue), comprising Colfax Highway, Lower Colfax Road,
+McCourtney Road, and Rattlesnake Road, consists of two-lane connectors
 with substantially lower speed limits and fewer lanes than CA-49.
 These lower-capacity routes are the locus of the surprising critical
 scenarios that Z-PRIM is designed to surface.
@@ -140,7 +140,7 @@ across the five SP quintile bins for each dataset. All four datasets
 share the same qualitative pattern: the number of critical scenarios
 increases monotonically from Bin~1 (lowest potential) to Bin~5 (highest
 potential). This structural imbalance is the root cause of baseline method
-bias---any method that maximizes critical scenario density is naturally
+bias: any method that maximizes critical scenario density is naturally
 drawn toward the high-SP bins where critical scenarios are most
 concentrated.
 
@@ -207,14 +207,14 @@ On the broad samples, all three baselines produce near-neutral bias
 (1.00--1.04$\times$). The uniform LHS coverage means that critical scenarios
 are spread across potential bins in rough proportion to the bin sizes in
 Table~\ref{tab:sp_dist}, leaving little room for methods to differentiate
-by potential. For C1-F, PRIM degenerates to step~0---it accepts the full
+by potential. For C1-F, PRIM degenerates to step~0; it accepts the full
 dataset as its box because the 34-feature space with 70.5\% critical rate
 provides no improvement from peeling. CART and RF achieve equivalent
 near-neutral coverage.
 
 \textbf{Targeted LHS datasets (C2-E, C2-F).}
 The converged samples sharpen the contrast between methods.
-On C2-E, RF bias rises to 1.39$\times$---the learned model weights
+On C2-E, RF bias rises to 1.39$\times$: the learned model weights
 high-potential segments as most predictive because they dominate the
 critical class in the targeted sample.
 On C2-F, standard PRIM produces the highest bias of any method across
@@ -224,7 +224,7 @@ recall versus 62.9\% high-potential recall. PRIM has identified a tight,
 dense region of the high-SP space, missing the low-SP critical cluster
 almost entirely (Bin~1 recall = 5.8\%). CART and RF remain near-neutral
 on C2-F, suggesting that ensemble coverage is more robust to this bias
-than box-based methods---but neither method actively targets low-SP scenarios.
+than box-based methods, but neither method actively targets low-SP scenarios.
 
 % -----------------------------------------------------------
 \subsection{Z-PRIM Results}
@@ -274,7 +274,7 @@ C2-F & 0.575 & 0.065 & 0.020 & 0.000 & 0.000 \\
 \end{tabular}
 \end{table}
 
-\textbf{C1-F --- strongest bias reversal (0.09$\times$).}
+\textbf{C1-F ,  strongest bias reversal (0.09$\times$).}
 On the broad Fleet sample, Z-PRIM discovers 279 scenarios (196 critical,
 70.3\% precision) concentrated in Bins~1--2. Bin~1 recall (38.5\%) exceeds
 Bin~5 recall (1.1\%) by a factor of 35. Without any timeout artifact in
@@ -282,7 +282,7 @@ the T90 distribution, the Z score gradient is sharp and Z-PRIM peels
 aggressively away from high-potential edges until the box contains
 primarily low-SP, high-T90 scenarios.
 
-\textbf{C2-E --- strong reversal on Evac-1 (0.12$\times$).}
+\textbf{C2-E ,  strong reversal on Evac-1 (0.12$\times$).}
 On the targeted Evac-1 sample, Z-PRIM discovers 132 scenarios (30 critical,
 22.7\% precision). Despite the lower absolute precision, the bias signal
 is pronounced: Bin~1 recall is 40.0\% while Bin~5 recall is only 1.3\%.
@@ -290,7 +290,7 @@ The completeness index (0.772) is the highest across all Z-PRIM runs,
 indicating that while discovery is directionally low-SP, it is not
 narrowly concentrated in a single bin.
 
-\textbf{C2-F --- perfect bias reversal (0.00$\times$).}
+\textbf{C2-F ,  perfect bias reversal (0.00$\times$).}
 On the targeted Fleet sample, all 62 critical scenarios in Z-PRIM's box
 belong to Bins~1--2; not a single Bin~4 or Bin~5 critical scenario is
 discovered. This complete reversal relative to standard PRIM's 2.92$\times$
@@ -299,7 +299,7 @@ The lower completeness index (0.418) reflects the narrow 10-feature space:
 with only ten segments available to peel, Z-PRIM exhausts its search
 space quickly and settles in a highly concentrated low-SP box.
 
-\textbf{C1-E --- notable exception (1.12$\times$).}
+\textbf{C1-E ,  notable exception (1.12$\times$).}
 On the broad Evac-1 sample, Z-PRIM achieves 100\% precision (all 127
 discovered scenarios are critical) but a slightly high-SP bias ratio.
 Inspection of the Z score distribution reveals that the highest-Z scenarios
@@ -307,8 +307,8 @@ in this dataset cluster near the median SP value rather than at very low SP.
 This occurs because the broad LHS produces a relatively flat SP distribution
 with no strong low-SP concentration of high-T90 scenarios; Z-PRIM finds the
 precision-optimal box, which happens to sit at slightly above-neutral
-potential. The result is still useful---every discovered scenario is a
-confirmed critical scenario---but does not exhibit the directional reversal
+potential. The result is still useful, every discovered scenario is a
+confirmed critical scenario, but does not exhibit the directional reversal
 seen in the other three datasets.
 
 % -----------------------------------------------------------
@@ -421,7 +421,7 @@ Replacing the T90-critical label with $z_\text{high}$ consistently and
 substantially reduces bias across all four datasets: from 2.92$\times$ to
 0.24$\times$ on C2-F, from 1.00$\times$ to 0.17$\times$ on C1-F, and from
 0.94$\times$ to 0.47$\times$ on C2-E. Relabelling alone is therefore a
-meaningful change---it directs PRIM toward dense concentrations of
+meaningful change, it directs PRIM toward dense concentrations of
 high-$Z$ (low-SP, high-T90) scenarios even without modifying the density
 objective itself.
 
@@ -429,8 +429,8 @@ objective itself.
 Replacing the density objective with mean($Z$) provides a further
 directional push on three of four datasets. On C2-F the bias falls from
 0.24$\times$ to 0.00$\times$, and on C2-E from 0.47$\times$ to 0.12$\times$.
-The C1-E exception---where A3/A4 bias (1.12$\times$) slightly exceeds A2
-(0.51$\times$)---reflects the flat SP distribution in the broad Evac-1
+The C1-E exception, where A3/A4 bias (1.12$\times$) slightly exceeds A2
+(0.51$\times$), reflects the flat SP distribution in the broad Evac-1
 sample, where Z-PRIM's peeling converges on a precision-optimal box near
 the median SP rather than the low-SP tail.
 
@@ -447,8 +447,8 @@ feature set to a tractable size.
 To demonstrate the chi2 step under conditions where it genuinely filters,
 we apply the same four ablation conditions to the full Evac-1 dataset
 (8,064 scenarios, 4,032 critical, 50.0\%). The broader sampling activates
-2,260 segments above the frequency threshold---eleven times more than the
-conv datasets---so chi2 reduces the feature space from 2,260 to 200
+2,260 segments above the frequency threshold, eleven times more than the
+conv datasets, so chi2 reduces the feature space from 2,260 to 200
 (a 91\% reduction). Table~\ref{tab:ablation_full} reports the results.
 
 \begin{table}[!t]
@@ -472,12 +472,12 @@ A4: Z-PRIM (full)           & 200 / 2260 & \textbf{0.26}$\times$ & 0.892 & 0.234
 The A3 result is decisive: without chi2, Z-PRIM selects peeling step~0
 (the unpeeled dataset) and returns all 8,064 scenarios with a neutral
 bias of 1.00$\times$. The 2,260-feature space is too large for the
-greedy peeling algorithm to find a meaningful direction---every candidate
+greedy peeling algorithm to find a meaningful direction, every candidate
 peel is noise-dominated and none improves mean($Z$) sufficiently to
 advance. Condition A4, with chi2 reducing the space to the 200 segments
 most associated with $z_\text{high}$, recovers a bias of 0.26$\times$
 with 89\% low-potential recall. The chi2 step is therefore not merely
-a computational convenience for large feature spaces---it is a
+a computational convenience for large feature spaces, it is a
 \emph{necessary precondition} for Z-PRIM to function when the number
 of active features substantially exceeds the peeling algorithm's
 tractable range. For the four primary conv datasets, the frequency
@@ -522,8 +522,8 @@ RATTLESNAKE RD    & Rattlesnake Road   & RATTLESNAKE RD \\
 \end{table}
 
 These four roads form the eastern corridor of the Grass Valley network.
-They are characterized by moderate to low potential---two-lane roads
-with lower free-flow speeds than the primary CA-49 artery---and they
+They are characterized by moderate to low potential, two-lane roads
+with lower free-flow speeds than the primary CA-49 artery, and they
 serve as the primary connector routes between eastern residential areas
 and the southern safe zones. Both simulators independently identify
 blockages on these routes as the defining characteristic of the
@@ -531,7 +531,7 @@ surprising critical scenario cluster.
 
 In contrast, standard PRIM from Fleet leads with CA-49 (the
 highest-potential route), and standard PRIM from Evac-1 leads with
-Colfax Highway and Dog Bar Road by raw frequency count---reflecting
+Colfax Highway and Dog Bar Road by raw frequency count, reflecting
 the high-SP critical concentration in those datasets. The cross-tool
 convergence of Z-PRIM on the eastern corridor, but not of standard PRIM,
 is consistent with the framework's design: maximizing $\overline{Z}$

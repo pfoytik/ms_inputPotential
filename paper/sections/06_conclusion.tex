@@ -6,10 +6,10 @@
 Standard scenario discovery methods find critical infrastructure failure
 scenarios efficiently, but they find them with a systematic bias: the
 scenarios they characterize most thoroughly are those caused by the
-degradation of high-capacity components---the failures that domain
+degradation of high-capacity components, the failures that domain
 experts already anticipate. The scenarios caused by combinations of
-low-capacity components---the surprising failures that resist
-pre-specification---are discovered only incidentally, if at all.
+low-capacity components, the surprising failures that resist
+pre-specification, are discovered only incidentally, if at all.
 This paper addressed that gap by introducing \emph{scenario potential},
 a capacity-weighted metric that quantifies how expected or surprising
 a scenario's inputs are, and \emph{Z-PRIM}, a variant of the Patient
@@ -21,9 +21,9 @@ datasets spanning two independently designed evacuation simulators,
 Z-PRIM achieved bias ratios of 0.00--0.12$\times$ on three of four
 datasets, compared to 0.94--2.92$\times$ for standard PRIM, CART, and
 Random Forest. The sharpest contrast arose on the targeted Fleet dataset,
-where standard PRIM's bias reached 2.92$\times$---recovering 62.9\%
+where standard PRIM's bias reached 2.92$\times$, recovering 62.9\%
 of high-potential critical scenarios while missing 94.2\% of
-low-potential ones---while Z-PRIM on the same data achieved a
+low-potential ones, while Z-PRIM on the same data achieved a
 0.00$\times$ bias, discovering exclusively low-potential critical
 scenarios. Cross-tool spatial analysis confirmed that both Evac-1 and
 Fleet Z-PRIM independently converged on the same eastern corridor
@@ -55,9 +55,9 @@ the surprising subset that standard methods leave behind.
 The two discovered sets answer different questions and inform
 different mitigation strategies; neither is complete without the other.
 Z-PRIM's interpretable axis-aligned box output preserves the
-actionability of PRIM-style scenario specifications---explicit
+actionability of PRIM-style scenario specifications, explicit
 component degradation thresholds that operators can monitor and
-planners can use to design contingencies---while steering discovery
+planners can use to design contingencies, while steering discovery
 into the part of the scenario space that would otherwise remain a
 blind spot.
 
